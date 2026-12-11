@@ -43,6 +43,8 @@ export class WritebackService {
   private error: string | undefined
   private failures = 0
   private pauseUntil = 0
+  /** reset() 每调一次加一：一轮读写开始后如果账号变了（退出登录、换号），这一轮就不再写 */
+  private epoch = 0
 
   constructor(private readonly d: WritebackDeps) {}
 
@@ -69,6 +71,7 @@ export class WritebackService {
 
   /** 退出登录或换账号：攒下的评分属于上一个账号，全部作废；同时解除失败后的暂停 */
   reset(): void {
+    this.epoch++
     this.clearTimer()
     this.d.outbox.clear()
     this.error = undefined
@@ -96,6 +99,7 @@ export class WritebackService {
   }
 
   private async run(): Promise<void> {
+    const epoch = this.epoch
     let batch: OutboxEvent[] = []
     try {
       if (!this.d.enabled()) {
@@ -112,19 +116,20 @@ export class WritebackService {
       this.d.outbox.remove(all.filter((e) => e.book !== book).map((e) => e.seq))
       batch = all.filter((e) => e.book === book)
       if (!book || batch.length === 0) return
-      await this.send(book, batch)
+      await this.send(book, batch, epoch)
     } catch (e) {
-      this.fail(e, batch)
+      if (epoch === this.epoch) this.fail(e, batch)
     } finally {
       this.notify()
     }
   }
 
-  private async send(book: string, batch: OutboxEvent[]): Promise<void> {
+  private async send(book: string, batch: OutboxEvent[], epoch: number): Promise<void> {
     const state = checkLearningSync(await this.d.api.learningSync(book))
     const snap = buildSnapshot(state, batch)
     if (snap.body) {
-      // 读的这一刻之后用户可能刚把开关关了：关了就一个字节也不写
+      // 读完之后账号换了（reset 已清掉队列），或用户把开关关了：一个字节也不写
+      if (epoch !== this.epoch) return
       if (!this.d.enabled()) {
         this.d.outbox.clear()
         return

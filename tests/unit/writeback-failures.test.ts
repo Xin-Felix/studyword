@@ -108,6 +108,35 @@ describe('WritebackService：失败时怎么处理', () => {
     expect(s.statuses.at(-1)?.error).toContain('不一致')
   })
 
+  it('读完之后退出登录或换了账号（reset）：这一轮不写，也不报错', async () => {
+    const s = setup()
+    s.svc.record('plinth', 'known')
+    let release!: () => void
+    s.api.gate = new Promise<void>((r) => (release = r))
+    const running = s.svc.flush()
+    await vi.waitFor(() => expect(s.calls).toEqual(['GET book']))
+    s.svc.reset()
+    release()
+    await running
+    expect(s.calls).toEqual(['GET book'])
+    expect(s.outbox.size()).toBe(0)
+    expect(s.statuses.at(-1)?.error).toBeUndefined()
+  })
+
+  it('读失败的那一轮发生在 reset 之前：不把错误提示带给新账号', async () => {
+    const s = setup()
+    s.svc.record('plinth', 'known')
+    let release!: () => void
+    s.api.gate = new Promise<void>((r) => (release = r))
+    s.api.getError = new TypeError('fetch failed')
+    const running = s.svc.flush()
+    await vi.waitFor(() => expect(s.calls).toEqual(['GET book']))
+    s.svc.reset()
+    release()
+    await running
+    expect(s.statuses.at(-1)?.error).toBeUndefined()
+  })
+
   it('关掉开关后 flush：清空队列，什么请求都不发', async () => {
     const s = setup()
     s.svc.record('plinth', 'known')
