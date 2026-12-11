@@ -1,0 +1,39 @@
+appId: work.huangxin.studyword
+productName: StudyWord
+copyright: Copyright © 2026 huangxin
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - package.json
+# 托盘图标放在 Resources 目录，主进程用 process.resourcesPath 取
+extraResources:
+  - from: resources/trayTemplate.png
+    to: trayTemplate.png
+  - from: resources/trayTemplate@2x.png
+    to: trayTemplate@2x.png
+asar: true
+npmRebuild: false
+# 直接用本地已下载的 Electron，不再联网下载
+electronVersion: 45.7.0
+electronDist: node_modules/electron/dist
+electronLanguages:
+  - zh_CN
+  - en
+afterPack: scripts/after-pack.cjs
+mac:
+  category: public.app-category.education
+  icon: build/icon.icns
+  target:
+    - target: dmg
+      arch: arm64
+  # 没有开发者证书时不让 electron-builder 去找证书，改由 afterPack 做 ad-hoc 签名
+  identity: null
+  hardenedRuntime: false
+  extendInfo:
+    # 常驻菜单栏的应用：没有 Dock 图标，也不出现在 Cmd+Tab 里
+    LSUIElement: true
+dmg:
+  title: StudyWord
+  sign: false

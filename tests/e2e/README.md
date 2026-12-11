@@ -1,0 +1,35 @@
+# 端到端检查
+
+用真实的 Electron 应用做检查：`launch.sh` 带调试端口启动应用，脚本用 puppeteer-core 连进去操作页面，
+再用 macOS 的窗口列表接口（`windows.js`）核对浮窗在系统里真实的层级、位置。仅限 macOS。
+
+## 准备
+
+```bash
+npm run build
+export STUDYWORD_USER_DATA=/tmp/studyword-userdata      # 用临时数据目录，不碰真实数据
+export SHANBAY_AUTH_TOKEN=<auth_token 的值>               # 需要登录的脚本才要
+STUDYWORD_DEV_TOKEN="$SHANBAY_AUTH_TOKEN" tests/e2e/launch.sh
+```
+
+`launch.sh` 会设置 `STUDYWORD_E2E=1`，设置窗口和登录窗口只加载、不弹出，不打扰你。
+测完 `tests/e2e/stop.sh`。端口默认 9333，用 `PORT` 改。
+
+## 脚本
+
+| 脚本 | 检查什么 | 需要 token |
+| --- | --- | --- |
+| `probe-nologin.mjs` | 未登录的提示、浮窗的系统层级和位置 | 否 |
+| `probe-sync.mjs` / `wait-sync.mjs` | 首次同步：何时出词、进度、例句补全 | 是（启动时） |
+| `probe-interact.mjs` | 悬停展开、评分、固定、换例句、发音请求 | 是 |
+| `probe-modes.mjs` | 回忆模式、自动发音、轮播间隔、悬停暂停 | 是 |
+| `probe-env.mjs` | 看视频/演示时隐藏（用 `caffeinate -d` 制造）、显示/隐藏 | 是 |
+| `probe-drag.mjs` / `probe-position.mjs` | 拖动、位置保存和折算、拖出屏幕后夹回 | 是 |
+| `probe-clickthrough.mjs` | 鼠标穿透模式下的悬停和评分 | 是 |
+| `probe-audio.mjs` | 真实音频能否解码播放（静音）、内容安全策略 | 需要先同步过 |
+| `probe-login.mjs` | 内嵌登录窗口抓取 cookie、手动粘贴、错误提示、退出登录 | 是（`SHANBAY_AUTH_TOKEN`） |
+| `probe-restart.mjs` | 重启后登录态恢复、token 失效后的表现 | 是 |
+| `probe-single-instance.mjs` | 第二次启动只会打开设置窗口 | 是 |
+| `probe-packaged.mjs` | 打包版的真实登录和首次同步 | 是 |
+
+脚本里“PASS/FAIL”开头的行是断言结果。
