@@ -6,7 +6,7 @@ on:
       version:
         description: 版本号（不带 v）
         required: true
-        default: "0.2.1"
+        default: "0.2.2"
 
 permissions:
   contents: write
@@ -58,9 +58,10 @@ jobs:
           cat > notes.md <<'EOF'
           ## StudyWord v${{ inputs.version }}
 
-          - 新增浮窗外观设置：大小、透明度、背景色、文字色（设置 → 外观）。
-          - 新增 Windows x64 安装包和免安装 zip。还没有在 Windows 上实际跑过验证，遇到问题欢迎反馈；首次运行会被 SmartScreen 拦一下，点“更多信息 → 仍要运行”。
-          - 含 v0.2.0 的可选功能“同步到扇贝”（默认关闭，开启后评分写回扇贝真实学习记录、不可逆，详见 README）。
-          - Mac 版仍为 Apple 芯片 dmg，没有开发者证书签名，首次打开需在“系统设置 → 隐私与安全性”点“仍要打开”。
+          - 修复 Windows 安装后快捷方式没有图标的问题。
+          - 新增设置“关于”页：版本号和检查更新（可关）；统计页快捷键按系统显示。
+          - Windows 版已在 Windows 上安装验证基本功能；首次运行会被 SmartScreen 拦一下，点“更多信息 → 仍要运行”。
+          - 含可选功能“同步到扇贝”（默认关闭，开启后评分写回扇贝真实学习记录、不可逆，详见 README）和浮窗外观设置。
+          - Mac 版为 Apple 芯片 dmg，没有开发者证书签名，首次打开需在“系统设置 → 隐私与安全性”点“仍要打开”。
           EOF
           gh release create "v${{ inputs.version }}" artifacts/* --repo ${{ github.repository }} --title "StudyWord v${{ inputs.version }}" --notes-file notes.md --latest
