@@ -29,6 +29,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node node_modules/electron/install.js
       - run: npm version ${{ inputs.version }} --no-git-tag-version --allow-same-version
       - run: npm run build
       - run: npx electron-builder ${{ matrix.args }} --publish never
