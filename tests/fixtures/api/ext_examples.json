@@ -1,0 +1,302 @@
+{
+ "objects": [
+  {
+   "vocab_id": "t0001",
+   "examples": [
+    {
+     "id": "x-t0001-2099",
+     "vocabulary_id": "t0001",
+     "dictionary_id": "kwfmu",
+     "dictionary_ids": [
+      "kwfmu"
+     ],
+     "content_en": "A deliberately long invented sentence that keeps going and going so that it passes the length limit used when choosing which example fits a small floating card, and then it keeps going a little further still with <vocab>zorble</vocab> placed somewhere in the middle of all of these words.",
+     "content_cn": "一个故意写得很长的自编句子。",
+     "source_name": "2099年虚构考试一，阅读 Text9",
+     "year": 2099,
+     "star": 5,
+     "sense_frequency": 3,
+     "pos": "n.",
+     "sense_cn": "虚构",
+     "sense_en": "",
+     "sense_id": "s-t0001-0",
+     "audios": {
+      "us": {
+       "name": "n-us-t0001-2099",
+       "url": "https://media-audio1.baydn.com/test/e-t0001-2099-us.mp3",
+       "urls": [
+        "https://media-audio1.baydn.com/test/e-t0001-2099-us.mp3",
+        "https://media-audio1.baydn.com/test/e-t0001-2099-us.mp3"
+       ]
+      },
+      "uk": {
+       "name": "n-uk-t0001-2099",
+       "url": "https://media-audio1.baydn.com/test/e-t0001-2099-uk.mp3",
+       "urls": [
+        "https://media-audio1.baydn.com/test/e-t0001-2099-uk.mp3",
+        "https://media-audio1.baydn.com/test/e-t0001-2099-uk.mp3"
+       ]
+      },
+      "us_female": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "uk_female": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "us_male": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "uk_male": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      }
+     }
+    },
+    {
+     "id": "x-t0001-2098",
+     "vocabulary_id": "t0001",
+     "dictionary_id": "kwfmu",
+     "dictionary_ids": [
+      "kwfmu"
+     ],
+     "content_en": "Short <vocab>zorble</vocab> sentence one.",
+     "content_cn": "自编短句一。",
+     "source_name": "2098年虚构考试二，阅读 Text1",
+     "year": 2098,
+     "star": 4,
+     "sense_frequency": 3,
+     "pos": "n.",
+     "sense_cn": "虚构",
+     "sense_en": "",
+     "sense_id": "s-t0001-0",
+     "audios": {
+      "us": {
+       "name": "n-us-t0001-2098",
+       "url": "https://media-audio1.baydn.com/test/e-t0001-2098-us.mp3",
+       "urls": [
+        "https://media-audio1.baydn.com/test/e-t0001-2098-us.mp3",
+        "https://media-audio1.baydn.com/test/e-t0001-2098-us.mp3"
+       ]
+      },
+      "uk": {
+       "name": "n-uk-t0001-2098",
+       "url": "https://media-audio1.baydn.com/test/e-t0001-2098-uk.mp3",
+       "urls": [
+        "https://media-audio1.baydn.com/test/e-t0001-2098-uk.mp3",
+        "https://media-audio1.baydn.com/test/e-t0001-2098-uk.mp3"
+       ]
+      },
+      "us_female": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "uk_female": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "us_male": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "uk_male": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      }
+     }
+    },
+    {
+     "id": "x-t0001-2097",
+     "vocabulary_id": "t0001",
+     "dictionary_id": "kwfmu",
+     "dictionary_ids": [
+      "kwfmu"
+     ],
+     "content_en": "Short <vocab>zorbled</vocab> sentence two.",
+     "content_cn": "自编短句二。",
+     "source_name": "2097年虚构考试一，翻译",
+     "year": 2097,
+     "star": 3.5,
+     "sense_frequency": 3,
+     "pos": "n.",
+     "sense_cn": "虚构",
+     "sense_en": "",
+     "sense_id": "s-t0001-0",
+     "audios": {
+      "us": {
+       "name": "n-us-t0001-2097",
+       "url": "https://media-audio1.baydn.com/test/e-t0001-2097-us.mp3",
+       "urls": [
+        "https://media-audio1.baydn.com/test/e-t0001-2097-us.mp3",
+        "https://media-audio1.baydn.com/test/e-t0001-2097-us.mp3"
+       ]
+      },
+      "uk": {
+       "name": "n-uk-t0001-2097",
+       "url": "https://media-audio1.baydn.com/test/e-t0001-2097-uk.mp3",
+       "urls": [
+        "https://media-audio1.baydn.com/test/e-t0001-2097-uk.mp3",
+        "https://media-audio1.baydn.com/test/e-t0001-2097-uk.mp3"
+       ]
+      },
+      "us_female": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "uk_female": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "us_male": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "uk_male": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "vocab_id": "t0002",
+   "examples": [
+    {
+     "id": "x-t0002-2096",
+     "vocabulary_id": "t0002",
+     "dictionary_id": "kwfmu",
+     "dictionary_ids": [
+      "kwfmu"
+     ],
+     "content_en": "The <vocab>zorbling</vocab> one.",
+     "content_cn": "自编短句三。",
+     "source_name": "2096年虚构考试二，新题型",
+     "year": 2096,
+     "star": 4.5,
+     "sense_frequency": 3,
+     "pos": "n.",
+     "sense_cn": "虚构",
+     "sense_en": "",
+     "sense_id": "s-t0002-0",
+     "audios": {
+      "us": {
+       "name": "n-us-t0002-2096",
+       "url": "https://media-audio1.baydn.com/test/e-t0002-2096-us.mp3",
+       "urls": [
+        "https://media-audio1.baydn.com/test/e-t0002-2096-us.mp3",
+        "https://media-audio1.baydn.com/test/e-t0002-2096-us.mp3"
+       ]
+      },
+      "uk": {
+       "name": "n-uk-t0002-2096",
+       "url": "https://media-audio1.baydn.com/test/e-t0002-2096-uk.mp3",
+       "urls": [
+        "https://media-audio1.baydn.com/test/e-t0002-2096-uk.mp3",
+        "https://media-audio1.baydn.com/test/e-t0002-2096-uk.mp3"
+       ]
+      },
+      "us_female": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "uk_female": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "us_male": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      },
+      "uk_male": {
+       "name": "",
+       "url": "",
+       "urls": [
+        "",
+        ""
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "vocab_id": "t0003",
+   "examples": []
+  },
+  {
+   "vocab_id": "t0004",
+   "examples": []
+  },
+  {
+   "vocab_id": "t0005",
+   "examples": []
+  },
+  {
+   "vocab_id": "t0006",
+   "examples": []
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "objects": [
+  {
+   "vocab_id": "t0001",
+   "examples": [
+    {
+     "id": "n-t0001",
+     "vocabulary_id": "t0001",
+     "sense_id": "s-t0001-0",
+     "dictionary_id": "kwfmu",
+     "content_en": "This is a made-up sentence with <vocab>zorble</vocab> in it.",
+     "content_en_v2": "This is a made-up sentence with <vocab root=\"\">zorble</vocab> in it.",
+     "content_cn": "这是一个包含 zorble 的自编句子。",
+     "audio_us_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0001-us.aac",
+      "https://media-audio1.baydn.com/test/ex-t0001-us.aac"
+     ],
+     "audio_uk_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0001-uk.aac",
+      "https://media-audio1.baydn.com/test/ex-t0001-uk.aac"
+     ],
+     "audio_pack": {},
+     "image_urls": null
+    }
+   ]
+  },
+  {
+   "vocab_id": "t0002",
+   "examples": [
+    {
+     "id": "n-t0002",
+     "vocabulary_id": "t0002",
+     "sense_id": "s-t0002-0",
+     "dictionary_id": "kwfmu",
+     "content_en": "This is a made-up sentence with <vocab>zorbling</vocab> in it.",
+     "content_en_v2": "This is a made-up sentence with <vocab root=\"\">zorbling</vocab> in it.",
+     "content_cn": "这是一个包含 zorbling 的自编句子。",
+     "audio_us_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0002-us.aac",
+      "https://media-audio1.baydn.com/test/ex-t0002-us.aac"
+     ],
+     "audio_uk_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0002-uk.aac",
+      "https://media-audio1.baydn.com/test/ex-t0002-uk.aac"
+     ],
+     "audio_pack": {},
+     "image_urls": null
+    }
+   ]
+  },
+  {
+   "vocab_id": "t0003",
+   "examples": [
+    {
+     "id": "n-t0003",
+     "vocabulary_id": "t0003",
+     "sense_id": "s-t0003-0",
+     "dictionary_id": "kwfmu",
+     "content_en": "This is a made-up sentence with <vocab>plinth</vocab> in it.",
+     "content_en_v2": "This is a made-up sentence with <vocab root=\"\">plinth</vocab> in it.",
+     "content_cn": "这是一个包含 plinth 的自编句子。",
+     "audio_us_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0003-us.aac",
+      "https://media-audio1.baydn.com/test/ex-t0003-us.aac"
+     ],
+     "audio_uk_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0003-uk.aac",
+      "https://media-audio1.baydn.com/test/ex-t0003-uk.aac"
+     ],
+     "audio_pack": {},
+     "image_urls": null
+    }
+   ]
+  },
+  {
+   "vocab_id": "t0004",
+   "examples": [
+    {
+     "id": "n-t0004",
+     "vocabulary_id": "t0004",
+     "sense_id": "s-t0004-0",
+     "dictionary_id": "kwfmu",
+     "content_en": "This is a made-up sentence with <vocab>mimble</vocab> in it.",
+     "content_en_v2": "This is a made-up sentence with <vocab root=\"\">mimble</vocab> in it.",
+     "content_cn": "这是一个包含 mimble 的自编句子。",
+     "audio_us_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0004-us.aac",
+      "https://media-audio1.baydn.com/test/ex-t0004-us.aac"
+     ],
+     "audio_uk_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0004-uk.aac",
+      "https://media-audio1.baydn.com/test/ex-t0004-uk.aac"
+     ],
+     "audio_pack": {},
+     "image_urls": null
+    }
+   ]
+  },
+  {
+   "vocab_id": "t0005",
+   "examples": [
+    {
+     "id": "n-t0005",
+     "vocabulary_id": "t0005",
+     "sense_id": "s-t0005-0",
+     "dictionary_id": "kwfmu",
+     "content_en": "This is a made-up sentence with <vocab>quaffle</vocab> in it.",
+     "content_en_v2": "This is a made-up sentence with <vocab root=\"\">quaffle</vocab> in it.",
+     "content_cn": "这是一个包含 quaffle 的自编句子。",
+     "audio_us_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0005-us.aac",
+      "https://media-audio1.baydn.com/test/ex-t0005-us.aac"
+     ],
+     "audio_uk_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0005-uk.aac",
+      "https://media-audio1.baydn.com/test/ex-t0005-uk.aac"
+     ],
+     "audio_pack": {},
+     "image_urls": null
+    }
+   ]
+  },
+  {
+   "vocab_id": "t0006",
+   "examples": [
+    {
+     "id": "n-t0006",
+     "vocabulary_id": "t0006",
+     "sense_id": "s-t0006-0",
+     "dictionary_id": "kwfmu",
+     "content_en": "This is a made-up sentence with <vocab>brindle</vocab> in it.",
+     "content_en_v2": "This is a made-up sentence with <vocab root=\"\">brindle</vocab> in it.",
+     "content_cn": "这是一个包含 brindle 的自编句子。",
+     "audio_us_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0006-us.aac",
+      "https://media-audio1.baydn.com/test/ex-t0006-us.aac"
+     ],
+     "audio_uk_urls": [
+      "https://media-audio1.baydn.com/test/ex-t0006-uk.aac",
+      "https://media-audio1.baydn.com/test/ex-t0006-uk.aac"
+     ],
+     "audio_pack": {},
+     "image_urls": null
+    }
+   ]
+  }
+ ]
+}

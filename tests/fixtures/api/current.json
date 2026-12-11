@@ -1,0 +1,11 @@
+{
+ "id": "bk001",
+ "total_count": 6,
+ "finished_count": 6,
+ "materialbook": {
+  "id": "bk001",
+  "name": "测试词书",
+  "dictionary_id": "kwfmu",
+  "total_count": 6
+ }
+}
