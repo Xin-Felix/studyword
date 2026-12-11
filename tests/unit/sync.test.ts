@@ -31,7 +31,7 @@ function fakeApi(over: Partial<SyncApi> = {}): SyncApi & { calls: string[] } {
     // 故意把返回顺序倒过来：必须按 vocab_id 对应，不能按下标
     examples: async (idList) => idList.slice().reverse().map((id) => ({ vocab_id: id, examples: [{ content_en: `en ${id}`, content_cn: `cn ${id}` }] })),
     extExamples: async (idList) => idList.map((id) => ({ vocab_id: id, examples: [] })),
-    freqs: async (idList) => idList.map((id) => ({ id, freqs: id === 'b7' ? [{ freq: 9, years: '86-26' }] : [] })),
+    freqs: async (idList) => idList.map((id) => ({ id, freqs: id === 'b7' ? [{ freq: 9, type: 0, years: '86-26' }] : [] })),
     ...over
   }
 }
@@ -79,7 +79,7 @@ describe('SyncService', () => {
     await sync.fillExtras()
     expect(words.extrasPending()).toBe(0)
     expect(words.get('b5')?.examples?.[0]).toMatchObject({ kind: 'normal', en: 'en b5', cn: 'cn b5' })
-    expect(words.get('b7')?.freq).toEqual({ count: 9, years: '86-26' })
+    expect(words.get('b7')?.freq).toEqual({ count: 9, years: '86-26', kind: '考研' })
     expect(words.get('b8')?.freq).toBeUndefined()
     expect(progress.todayIds()).toContain('new1')
     expect(words.get('new1')?.extrasAt).toBe(NOW)

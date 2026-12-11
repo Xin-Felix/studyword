@@ -60,7 +60,11 @@ export function mapExamples(exam: RawExtExample[] = [], normal: RawExample[] = [
   return [...ranked.slice(0, 2), ...plain.slice(0, 1), ...ranked.slice(2)].slice(0, MAX_EXAMPLES)
 }
 
+/** 词频的 type 字段含义，来自扇贝网页端：0 考研、1 四级、2 六级、3 高考 */
+const FREQ_KINDS: Record<number, string> = { 0: '考研', 1: '四级', 2: '六级', 3: '高考' }
+
 export function mapFreq(raw?: RawFreqGroup): Freq | undefined {
   const f = raw?.freqs?.[0]
-  return f && f.freq > 0 ? { count: f.freq, years: f.years } : undefined
+  if (!f || f.freq <= 0) return undefined
+  return { count: f.freq, years: f.years, kind: f.type === undefined ? '' : (FREQ_KINDS[f.type] ?? '') }
 }

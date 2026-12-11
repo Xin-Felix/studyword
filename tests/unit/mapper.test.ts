@@ -97,10 +97,20 @@ describe('mapExamples', () => {
 
 describe('mapFreq', () => {
   it('取第一条词频；没有词频返回 undefined', () => {
-    expect(mapFreq(freqs.find((f) => f.id === 't0003'))).toEqual({ count: 24, years: '86-26' })
-    expect(mapFreq(freqs.find((f) => f.id === 't0001'))).toEqual({ count: 1, years: '86-26' })
+    expect(mapFreq(freqs.find((f) => f.id === 't0003'))).toEqual({ count: 24, years: '86-26', kind: '考研' })
+    expect(mapFreq(freqs.find((f) => f.id === 't0001'))).toEqual({ count: 1, years: '86-26', kind: '考研' })
     expect(mapFreq(freqs.find((f) => f.id === 't0002'))).toBeUndefined()
     expect(mapFreq(undefined)).toBeUndefined()
+  })
+
+  it('按 type 字段区分真题类别：考研、四级、六级、高考', () => {
+    const kind = (type: number) => mapFreq({ id: 'x', freqs: [{ freq: 3, type, years: '20-26' }] })?.kind
+    expect([0, 1, 2, 3].map(kind)).toEqual(['考研', '四级', '六级', '高考'])
+  })
+
+  it('服务端给了不认识的类型、或没给类型：kind 是空字符串，不乱猜', () => {
+    expect(mapFreq({ id: 'x', freqs: [{ freq: 3, type: 9, years: '20-26' }] })?.kind).toBe('')
+    expect(mapFreq({ id: 'x', freqs: [{ freq: 3, years: '20-26' }] })?.kind).toBe('')
   })
 
   it('次数为 0 时当作没有', () => {

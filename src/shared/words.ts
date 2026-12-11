@@ -19,6 +19,11 @@ export interface Freq {
   count: number
   /** 统计年份区间，如 "86-26" */
   years: string
+  /**
+   * 真题类别：考研、四级、六级、高考；服务端给了不认识的类型时是空字符串。
+   * 老版本存下的词频没有这个字段（undefined），当时只支持考研词书。
+   */
+  kind?: string
 }
 
 export interface Word {

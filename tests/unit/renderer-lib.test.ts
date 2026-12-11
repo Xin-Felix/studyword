@@ -39,9 +39,16 @@ describe('format', () => {
     expect(briefMeaning(s)).toBe('n. 义1  n. 义2  n. 义3')
     expect(briefMeaning([{ pos: '', cn: '', en: 'to run' }])).toBe('to run')
   })
-  it('词频文案', () => {
-    expect(freqText({ count: 18, years: '86-26' })).toBe('考研真题 86-26 年出现 18 次')
+  it('词频文案按真题类别显示，不再写死“考研”', () => {
+    expect(freqText({ count: 18, years: '86-26', kind: '考研' })).toBe('考研真题 86-26 年出现 18 次')
+    expect(freqText({ count: 4, years: '10-26', kind: '六级' })).toBe('六级真题 10-26 年出现 4 次')
+    expect(freqText({ count: 2, years: '10-26', kind: '高考' })).toBe('高考真题 10-26 年出现 2 次')
     expect(freqText(undefined)).toBe('')
+  })
+
+  it('老版本存下的词频没有 kind：当作考研；服务端给了不认识的类型：只写“真题”', () => {
+    expect(freqText({ count: 18, years: '86-26' })).toBe('考研真题 86-26 年出现 18 次')
+    expect(freqText({ count: 5, years: '86-26', kind: '' })).toBe('真题 86-26 年出现 5 次')
   })
   it('按口音取音频，缺了用另一个', () => {
     expect(pickAudio('us', 'u', 'k')).toBe('u')
