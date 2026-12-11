@@ -46,6 +46,17 @@ export interface SyncStatus {
   extrasTotal: number
 }
 
+/** “同步到扇贝”的运行情况，设置页显示用 */
+export interface WritebackStatus {
+  /** 还没上报给扇贝的评分条数 */
+  pending: number
+  /** 今天已经改到扇贝里的词数 */
+  todayWords: number
+  /** 最近一次成功上报的时间（毫秒），没有为 0 */
+  lastAt: number
+  error?: string
+}
+
 export interface StatsView {
   today: DayStats
   /** 各 Leitner 盒子里的词数，下标 0..5 */

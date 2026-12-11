@@ -21,6 +21,8 @@ export interface ControllerDeps {
   }
   emit: (state: FloatState) => void
   onPlay: (kind: 'word' | 'example') => void
+  /** 评分已经记到本地之后调用，用来把评分同步到别处（比如写回扇贝） */
+  onRated?: (id: string, rating: Rating) => void
   now?: () => number
   random?: () => number
 }
@@ -89,6 +91,7 @@ export class FloatController {
   rate(rating: Rating): void {
     if (!this.currentId || this.overlay) return
     this.d.progress.recordRating(this.currentId, rating, this.now())
+    this.d.onRated?.(this.currentId, rating)
     this.pinned = false
     this.hovering = false
     this.suppressHover = true

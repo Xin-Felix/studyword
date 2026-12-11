@@ -25,6 +25,8 @@ export interface Settings {
   /** 用户是否希望显示浮窗 */
   visible: boolean
   position: { x: number; y: number } | null
+  /** 把浮窗上的“认识/模糊/不认识”写回扇贝（会改真实的学习记录，默认关闭，设置页里确认风险后才能打开） */
+  writeBack: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -41,5 +43,6 @@ export const DEFAULT_SETTINGS: Settings = {
   hideOnMedia: true,
   openAtLogin: false,
   visible: true,
-  position: null
+  position: null,
+  writeBack: false
 }

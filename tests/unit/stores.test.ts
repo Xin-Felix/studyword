@@ -21,6 +21,13 @@ describe('normalizeSettings', () => {
     const s = normalizeSettings({ intervalSec: 1, sentenceRate: 9, idleSec: 'x', mode: 'bad', position: { x: 1.4, y: NaN } })
     expect(s).toMatchObject({ intervalSec: 5, sentenceRate: 1.5, idleSec: 120, mode: 'browse', position: null })
   })
+  it('“同步到扇贝”默认关闭，只有明确的 true 才会打开', () => {
+    expect(DEFAULT_SETTINGS.writeBack).toBe(false)
+    expect(normalizeSettings({}).writeBack).toBe(false)
+    expect(normalizeSettings({ writeBack: 'yes' }).writeBack).toBe(false)
+    expect(normalizeSettings({ writeBack: 1 }).writeBack).toBe(false)
+    expect(normalizeSettings({ writeBack: true }).writeBack).toBe(true)
+  })
 })
 
 describe('SettingsStore', () => {

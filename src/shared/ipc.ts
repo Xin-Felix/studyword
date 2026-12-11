@@ -1,6 +1,6 @@
 import type { Rating } from './progress'
 import type { Settings } from './settings'
-import type { AuthStatus, FloatState, StatsView, SyncStatus } from './state'
+import type { AuthStatus, FloatState, StatsView, SyncStatus, WritebackStatus } from './state'
 
 /** 主进程和渲染进程之间的通道名，两边都从这里引用，避免拼写不一致 */
 export const CH = {
@@ -29,7 +29,10 @@ export const CH = {
   syncGet: 'sync:get',
   syncChanged: 'sync:changed',
   syncStart: 'sync:start',
-  statsGet: 'stats:get'
+  statsGet: 'stats:get',
+  writebackGet: 'writeback:get',
+  writebackChanged: 'writeback:changed',
+  writebackFlush: 'writeback:flush'
 } as const
 
 export type PlayKind = 'word' | 'example'
@@ -73,6 +76,9 @@ export interface SettingsApi {
   onSync(cb: (s: SyncStatus) => void): Unsubscribe
   startSync(kind: SyncKind): Promise<void>
   getStats(): Promise<StatsView>
+  getWriteback(): Promise<WritebackStatus>
+  onWriteback(cb: (s: WritebackStatus) => void): Unsubscribe
+  flushWriteback(): Promise<void>
 }
 
 export interface Api {

@@ -80,10 +80,11 @@ export async function boot(): Promise<AppHandle> {
         settingsWin.send(CH.authChanged, a)
         updateOverlay()
         refreshTray()
-      }
+      },
+      onWriteback: (s) => settingsWin.send(CH.writebackChanged, s)
     }
   )
-  const { settings, words, progress, auth, sync, controller } = services
+  const { settings, words, progress, auth, sync, writeback, controller } = services
 
   const updateOverlay = (): void => {
     const a = auth.getStatus()
@@ -137,7 +138,10 @@ export async function boot(): Promise<AppHandle> {
   // —— 登录、同步、统计 ——
   const loginWithToken = async (text: string): Promise<LoginResult> => {
     const result = await auth.login(text)
-    if (!result.error) void sync.startup()
+    if (!result.error) {
+      writeback.reset()
+      void sync.startup().then(() => writeback.flush())
+    }
     return result
   }
   const loginWithWindow = async (): Promise<LoginResult> => {
@@ -146,6 +150,7 @@ export async function boot(): Promise<AppHandle> {
   }
   const logout = async (): Promise<AuthStatus> => {
     sync.abort()
+    writeback.reset()
     const status = await auth.logout()
     void clearLoginSession()
     return status
@@ -185,6 +190,10 @@ export async function boot(): Promise<AppHandle> {
     if (next.openAtLogin !== prev.openAtLogin) applyLoginItem(next.openAtLogin)
     applyVisibility()
     controller.refresh(next.pool !== prev.pool)
+    if (next.writeBack !== prev.writeBack) {
+      if (next.writeBack) writeback.notify()
+      else writeback.reset()
+    }
     settingsWin.send(CH.settingsChanged, next)
     refreshTray()
   })
@@ -225,6 +234,7 @@ export async function boot(): Promise<AppHandle> {
   const ticker = setInterval(() => controller.tick(), 1000)
   const daily = setInterval(() => {
     if (auth.getStatus().state === 'ok') void sync.refreshIfStale()
+    if (auth.getStatus().state === 'ok') void writeback.flush()
   }, THIRTY_MIN)
 
   // —— 启动 ——
@@ -233,13 +243,14 @@ export async function boot(): Promise<AppHandle> {
   controller.start()
   applyVisibility()
   refreshTray()
-  if (auth.getStatus().state === 'ok') void sync.startup()
+  if (auth.getStatus().state === 'ok') void sync.startup().then(() => writeback.flush())
 
   return {
     openSettings: () => settingsWin.open(),
     dispose: () => {
       clearInterval(ticker)
       clearInterval(daily)
+      writeback.dispose()
       idleWatcher.stop()
       mediaWatcher.stop()
       unregisterShortcuts()

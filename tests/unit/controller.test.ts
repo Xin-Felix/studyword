@@ -6,6 +6,7 @@ import { FloatController } from '../../src/main/learning/controller'
 import { JsonFile } from '../../src/main/store/json-file'
 import { emptyProgressFile, ProgressStore } from '../../src/main/store/progress-store'
 import { emptyWordsFile, WordsStore } from '../../src/main/store/words-store'
+import type { Rating } from '../../src/shared/progress'
 import { DEFAULT_SETTINGS, type Settings } from '../../src/shared/settings'
 import type { FloatState } from '../../src/shared/state'
 import type { Word } from '../../src/shared/words'
@@ -15,7 +16,7 @@ const word = (id: string, extra: Partial<Word> = {}): Word => ({
   id, word: id, ipaUs: '', ipaUk: '', audioUs: '', audioUk: '', senses: [], familiarity: 3, unit: '', ...extra
 })
 
-function setup(opts: { words?: Word[]; settings?: Partial<Settings> } = {}) {
+function setup(opts: { words?: Word[]; settings?: Partial<Settings>; onRated?: (id: string, rating: Rating) => void } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'sw-ctl-'))
   const words = new WordsStore(new JsonFile(join(dir, 'w.json'), emptyWordsFile))
   words.setBook({ id: 'book', name: '测试书', dictionaryId: 'd', total: 3 })
@@ -26,7 +27,7 @@ function setup(opts: { words?: Word[]; settings?: Partial<Settings> } = {}) {
   const onPlay = vi.fn()
   let now = T0
   const ctl = new FloatController({
-    settings, words, progress, onPlay, emit: (s) => states.push(s), now: () => now, random: () => 0.5
+    settings, words, progress, onPlay, emit: (s) => states.push(s), now: () => now, random: () => 0.5, onRated: opts.onRated
   })
   const last = (): FloatState => states[states.length - 1]
   const advance = (sec: number): void => { now += sec * 1000; ctl.tick() }
@@ -94,6 +95,18 @@ describe('FloatController', () => {
     ctl.setHover(false)
     ctl.setHover(true)
     expect(last().expanded).toBe(true)
+  })
+
+  it('评分记到本地之后通知 onRated（给词和评分），没有当前词或被遮罩时不通知', () => {
+    const seen: string[] = []
+    const { ctl, last, progress } = setup({ onRated: (id, r) => seen.push(`${id}:${r}:${progress.get(id)?.rated}`) })
+    ctl.start()
+    const id = last().word!.id
+    ctl.rate('vague')
+    expect(seen).toEqual([`${id}:vague:1`])
+    ctl.setOverlay({ view: 'login', message: '请登录' })
+    ctl.rate('known')
+    expect(seen).toHaveLength(1)
   })
 
   it('自动换词会清掉上一次评分的提示', () => {

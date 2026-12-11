@@ -35,6 +35,7 @@ export function normalizeSettings(input: Partial<Record<keyof Settings, unknown>
     hideOnMedia: bool(input.hideOnMedia, d.hideOnMedia),
     openAtLogin: bool(input.openAtLogin, d.openAtLogin),
     visible: bool(input.visible, d.visible),
-    position: position(input.position)
+    position: position(input.position),
+    writeBack: bool(input.writeBack, d.writeBack)
   }
 }
