@@ -22,6 +22,7 @@ STUDYWORD_DEV_TOKEN="$SHANBAY_AUTH_TOKEN" tests/e2e/launch.sh
 | `probe-nologin.mjs` | 未登录的提示、浮窗的系统层级和位置 | 否 |
 | `probe-sync.mjs` / `wait-sync.mjs` | 首次同步：何时出词、进度、例句补全 | 是（启动时） |
 | `probe-interact.mjs` | 悬停展开、评分、固定、换例句、发音请求 | 是 |
+| `probe-settings-tabs.mjs` | 设置页标签页：默认停在第一页、一次只显示一个面板、默认窗口下每页不用滚动、键盘切换、切走再切回来输入还在 | 否 |
 | `probe-appearance.mjs` | 浮窗外观：大小（窗口尺寸、右下角不动、点得到整张卡片）、透明度、背景色/文字色、落盘、恢复默认 | 是（浮窗里要有词） |
 | `probe-modes.mjs` | 回忆模式、自动发音、轮播间隔、悬停暂停 | 是 |
 | `probe-env.mjs` | 看视频/演示时隐藏（用 `caffeinate -d` 制造）、显示/隐藏 | 是 |
