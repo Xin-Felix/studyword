@@ -30,6 +30,7 @@ STUDYWORD_DEV_TOKEN="$SHANBAY_AUTH_TOKEN" tests/e2e/launch.sh
 | `probe-login.mjs` | 内嵌登录窗口抓取 cookie、手动粘贴、错误提示、退出登录 | 是（`SHANBAY_AUTH_TOKEN`） |
 | `probe-restart.mjs` | 重启后登录态恢复、token 失效后的表现 | 是 |
 | `probe-single-instance.mjs` | 第二次启动只会打开设置窗口 | 是 |
+| `probe-permissions.mjs` | 摄像头、麦克风、定位、通知请求一律被拒绝 | 否 |
 | `probe-packaged.mjs` | 打包版的真实登录和首次同步 | 是 |
 
 脚本里“PASS/FAIL”开头的行是断言结果。

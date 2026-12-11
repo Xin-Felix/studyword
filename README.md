@@ -1,32 +1,54 @@
 # StudyWord
 
-扇贝单词的桌面浮窗。把你在扇贝里学过的词放到屏幕角落，没事瞟一眼就能复习。
+扇贝单词的桌面浮窗：把你在扇贝里学过的词放到屏幕角落，没事瞟一眼就能复习。
 
-> **非官方项目**，与扇贝网（上海扇贝网络科技）没有任何关联或授权。详见文末[声明](#声明)。
+*A small always-on-top card for macOS that shows the words you have learned in Shanbay (扇贝单词), so you can review them at a glance. Unofficial.*
 
-<!-- 截图：收起态和展开态，发版时补 docs/screenshot-*.png -->
+> **非官方项目**，与扇贝网（shanbay.com）没有任何关联或授权。使用前请阅读[声明](#声明)。
 
-## 它做什么
+<p align="center">
+  <img src="docs/float-collapsed.png" width="400" alt="收起态：一行显示单词、音标和释义"><br>
+  <img src="docs/float-expanded.png" width="400" alt="展开态：例句、真题词频、发音和自评按钮">
+</p>
+
+<sub>截图中的单词、释义、例句和词频数字都是示例数据，不是真实数据。</sub>
+
+## 特性
 
 - 屏幕角落一个置顶小浮窗。默认收起成一行（单词、音标、释义），鼠标停上去展开：例句和译文、考研真题词频、美音/英音发音。
-- 例句优先用**考研真题例句**（带出处和年份），没有再用普通例句。例句可以放慢语速朗读。
+- 例句优先用**真题例句**（带出处和年份），没有再用普通例句；词频会标出是考研、四级、六级还是高考真题。例句可以放慢语速朗读。
 - 自动轮播，鼠标悬停时暂停。你离开电脑、或在看视频/做演示时，会自动暂停或隐藏。
 - 两种看词方式：**浏览**（信息全显示，适合瞟一眼）和**回忆**（先藏起答案，悬停揭晓后自评）。
 - 自评“认识 / 模糊 / 不认识”，本地用简化的 Leitner 盒子安排下次出现的时间。**不会回写扇贝**，不影响你在扇贝里的复习计划。
 - 词池默认是“扇贝今天要你复习的词 + 你标过不认识的词”，也可以切成“这本书里学过的全部词”。
-- 词库、例句同步到本机，之后断网也能用。
+- 词库和例句同步到本机，文字内容断网也能看（发音需要联网）。
+- 跟随系统的浅色/深色模式。
+
+<details>
+<summary>更多截图：深色模式、回忆模式、设置页</summary>
+
+<p align="center">
+  <img src="docs/float-expanded-dark.png" width="400" alt="深色模式"><br>
+  <img src="docs/float-recall.png" width="400" alt="回忆模式：先只显示单词"><br>
+  <img src="docs/settings.png" width="460" alt="设置页">
+</p>
+</details>
 
 ## 安装
 
-**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但作者只在 macOS 27 上实测过，其他版本没有验证。Intel 芯片的 Mac 和 Windows 暂不支持。
+**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但目前只在 macOS 27 上测试过，其他版本没有验证。Intel 芯片的 Mac 和 Windows 暂不支持。
 
-1. 在 [Releases](../../releases) 页面下载 `StudyWord-x.y.z-arm64.dmg`。
+**词书**：目前只用「考研英语词汇红宝书」完整验证过。其他词书（四六级、专四专八、自建词书等）理论上走同样的接口，但真题例句、词频这类功能是否都有、显示是否正确，没有验证过，遇到问题欢迎反馈。
+
+1. 在 [Releases](https://github.com/Xin-Felix/studyword/releases) 页面下载 `StudyWord-x.y.z-arm64.dmg`。
 2. 打开 dmg，把 `StudyWord` 拖进 `Applications`（应用程序）。
 3. 启动 `StudyWord`。它没有 Dock 图标，运行后在**屏幕右下角出现浮窗**，菜单栏右侧有托盘图标。
 
+也可以从源码构建，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 ### 第一次打开被系统拦住
 
-这个应用没有苹果开发者证书签名（个人项目，不收费也不上架），从网上下载后 macOS 会拦截。两种放行方式任选一种：
+应用没有苹果开发者证书签名（个人项目），从网上下载后 macOS 会拦截。两种放行方式任选一种：
 
 - **系统设置**：打开“系统设置 → 隐私与安全性”，往下找到关于 StudyWord 的提示，点“仍要打开”。
 - **终端命令**（一次性）：
@@ -34,7 +56,7 @@
   xattr -dr com.apple.quarantine /Applications/StudyWord.app
   ```
 
-另外，如果系统弹出访问钥匙串的授权框（读取应用自己保存的登录凭据），点“始终允许”即可。我自己测试时没有遇到过，但应用没有稳定的签名身份，换新版本后可能会弹。
+如果系统弹出访问钥匙串的授权框（读取应用自己保存的登录凭据），点“始终允许”即可。测试中没有遇到过，但应用没有稳定的签名身份，换新版本后可能会弹。
 
 ## 使用
 
@@ -59,7 +81,7 @@
 
 ### 快捷键
 
-全局快捷键，任何程序里都能用（⌃ 是 Control，⌥ 是 Option）：
+全局快捷键，在任何程序里都能用（⌃ 是 Control，⌥ 是 Option）：
 
 | 快捷键 | 作用 |
 | --- | --- |
@@ -77,7 +99,7 @@
 ## 常见问题
 
 **看不到浮窗？**
-可能被隐藏了：点菜单栏托盘图标选“显示浮窗”，或按 ⌃⌥H。如果你正在播放视频、做演示或开会，浮窗会自动隐藏（设置里可以关掉“看视频或演示时隐藏浮窗”）。拖到了别的屏幕外？设置里点“重置到右下角”。
+可能被隐藏了：点菜单栏托盘图标选“显示浮窗”，或按 ⌃⌥H。如果你正在播放视频、做演示或开会，浮窗会自动隐藏（设置里可以关掉“看视频或演示时隐藏浮窗”）。拖到了屏幕外？设置里点“重置到右下角”。
 
 **浮窗提示“扇贝登录已过期”？**
 本地的词库还能继续用，只是停止更新。点浮窗上的“去登录”或托盘菜单重新登录即可。登录凭据目前大约三个月有效（由扇贝服务端决定）。
@@ -88,89 +110,33 @@
 **我在扇贝里换了词书？**
 下次启动会自动识别并同步新书；每本书的数据分开保存，换回来不用重新下载。
 
-**词库、进度存在哪里？会上传吗？**
-都在本机的 `~/Library/Application Support/StudyWord/`：`words.json`（词库）、`progress.json`（学习进度）、`settings.json`、`secrets.bin`（加密的登录凭据）。应用只会连接扇贝的服务器（拉取你的词库和发音音频），不会向任何其他地方发送数据，也没有任何统计上报。
+**我在应用里标了“认识”，扇贝里为什么没变化？**
+应用目前是只读的：它读取你的词库和今日复习列表，自评结果只保存在本机，不会写回扇贝。
 
 **怎么彻底卸载？**
-把 `StudyWord` 从应用程序里拖进废纸篓，再删除上面那个数据目录。钥匙串里可能留着名为 “StudyWord Safe Storage” 的条目，可以在“钥匙串访问”里删掉。
+把 `StudyWord` 从应用程序里拖进废纸篓，再删除 `~/Library/Application Support/StudyWord/`。钥匙串里可能留着名为 “StudyWord Safe Storage” 的条目，可以在“钥匙串访问”里删掉。
+
+## 隐私与安全
+
+- 登录凭据（`auth_token`）用系统钥匙串加密后保存在本机；钥匙串不可用时退回到权限为 600 的文件。凭据不会写进日志。
+- 词库、学习进度、设置都在本机的 `~/Library/Application Support/StudyWord/`：`words.json`、`progress.json`、`settings.json`、`secrets.bin`。
+- 应用只访问扇贝的服务器：`web.shanbay.com`（登录页）、`apiv3.shanbay.com`（接口）和接口返回的发音音频地址（`*.baydn.com`）。**没有任何统计、遥测或上报**，也没有第三方运行时依赖。
+- 应用不使用摄像头、麦克风、定位、通知：页面发起的这类权限请求一律被拒绝（有端到端测试）。应用的 `Info.plist` 里仍带有 Electron 模板的默认用途说明文字，这是框架自带的，应用并不会请求这些权限。
+- 请求量很低：请求串行并限速（相邻请求至少间隔 0.3 秒），首次完整同步约 550 次，之后每次启动 1 次校验，每天第一次启动再多约 20 次。
 
 ## 声明
 
 - 本项目是个人学习项目，**与扇贝网没有任何关联，也未获得其授权**。“扇贝”是其所有者的商标。
 - 它使用的是扇贝网页端同样在用的、未公开文档的接口，用的是**你自己的账号**，只读取你自己的学习数据，**不会写入或修改**你在扇贝里的任何内容。接口随时可能变化导致失效。
 - 词义、例句、音频的版权归扇贝及其词典授权方所有。应用本身**不内置任何词库内容**，所有内容都是你登录后从你自己的账号里读取、保存在你自己的电脑上的。请勿用本项目批量抓取、传播这些内容。
-- 使用本软件产生的任何后果（包括账号被限制的风险）由你自己承担。请求量已经压得很低：请求串行并限速（相邻请求至少间隔 0.3 秒），首次完整同步约 550 次，之后每次启动 1 次校验，每天第一次启动再多约 20 次。
-- 仓库里的测试数据（`tests/fixtures`）是自编的假词和假句子，不含任何扇贝内容。
+- 使用本软件产生的任何后果（包括账号被限制的风险）由你自己承担。
 - 软件按“现状”提供，不提供任何担保。
 
-## 开发
+## 反馈与参与
 
-需要 Node 22 以上。
+- **遇到问题**：到 [Issues](https://github.com/Xin-Felix/studyword/issues) 反馈，请写明应用版本、macOS 版本和复现步骤。**不要贴出 `auth_token`、Cookie 或 `secrets.bin`**；需要日志的话，在终端里运行 `/Applications/StudyWord.app/Contents/MacOS/StudyWord` 可以看到输出，贴之前请检查一遍。
+- **想改代码**：欢迎提 Pull Request，开发环境、测试、目录结构和提交约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。**请不要往仓库里提交扇贝的词义、例句、音频或任何账号信息**，细则也在那里。
 
-```bash
-npm install
-# Electron 45 不再在 npm install 时自动下载二进制，需要手动拉一次（国内用镜像）
-ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js
+## 许可证
 
-npm run dev          # 开发模式，带热更新
-npm test             # 单元测试
-npm run typecheck    # 主进程和渲染进程的类型检查
-npm run build        # 构建到 out/
-npm run dist         # 打 dmg 到 dist/（Apple 芯片）
-```
-
-打包时 electron-builder 会下载 dmg 工具，国内网络下加：
-`ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/`
-
-开发时的环境变量（只在未打包时生效）：
-
-| 变量 | 作用 |
-| --- | --- |
-| `STUDYWORD_DEV_TOKEN` | 直接提供登录 token，只放内存，不落盘 |
-| `STUDYWORD_USER_DATA` | 把数据目录指到别处，不碰真实数据 |
-| `STUDYWORD_E2E=1` | 设置窗口和登录窗口只加载、不弹出，端到端测试用 |
-
-### 测试
-
-- `npm test`：单元测试，不联网，有 150 多个用例。覆盖解码器、接口客户端、字段映射、同步、请求量、轮播控制器、复习调度、存储、登录等。
-- `npm run smoke`：连真实扇贝接口的只读冒烟测试，需要环境变量 `SHANBAY_AUTH_TOKEN`。
-- `tests/e2e/`：端到端检查，用真实的 Electron 应用，说明见 [tests/e2e/README.md](tests/e2e/README.md)。仅限 macOS。
-
-**测试数据不含扇贝内容。** 解码器的对照测试用两类样本：一是服务端返回的真实密文，来自当天没有内容的接口，解出来只有空结构；二是用同一套算法自己编码的、内容自编的密文，生成时已用扇贝网页端的原版解码脚本验证过能还原。映射和同步测试用的是编造的单词和句子。
-
-## 发布
-
-在干净的检出里构建，保证产物只由提交内容决定：
-
-```bash
-git clone <本仓库> release && cd release && git checkout <要发布的提交或标签>
-npm ci
-ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js
-npm run dist                                  # 产物在 dist/StudyWord-<版本>-arm64.dmg
-shasum -a 256 dist/StudyWord-*.dmg            # 把校验和写进发布说明
-```
-
-然后在 GitHub 的 Releases 页面新建发布，上传 dmg。发布说明里写明构建所用的提交、校验和，以及“没有签名，首次打开需要放行”。
-
-## 代码结构
-
-```
-src/main/
-  shanbay/      扇贝接口：解码器、HTTP（限速、重试、412 唤醒）、字段映射
-  sync/         同步：学过的词、今日复习、后台补例句
-  learning/     轮播控制器、复习调度、词池、环境监测（空闲、视频/演示）
-  store/        本地存储：词库（按书分区）、学习进度、设置，原子写入
-  auth/         登录：令牌解析和加密存储、内嵌登录窗口
-  windows/      浮窗（置顶、不抢焦点、可拖动）、设置窗口、几何计算
-  shell/        托盘、全局快捷键、应用菜单
-src/preload/    渲染进程能调用的接口白名单
-src/renderer/   浮窗和设置页（Vue 3）
-tests/          unit（单元）、live（真实接口，只读）、e2e（端到端）、fixtures
-```
-
-## 后续工作
-
-- **Windows**：浮窗的置顶、透明、鼠标穿透在 Electron 里是跨平台的，但这些地方要单独处理：托盘图标要 `.ico`；“视频/演示时隐藏”目前用 macOS 的 `pmset`，Windows 要换检测方式；macOS 专用的 `panel` 窗口类型；打包配置和签名。还没有在 Windows 上实机验证过。
-- Intel 芯片的 Mac：打包配置里目前只出 arm64。
-- 学过的词很少的书（比如刚开始学的新书），词池会很小，可以考虑结合今日新词。
-- 开发者证书签名和公证，这样用户首次打开不会被拦。
+项目计划开源，许可证尚未确定。在仓库里出现 `LICENSE` 文件之前，代码保留所有权利。

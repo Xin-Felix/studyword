@@ -1,0 +1,111 @@
+# 参与贡献
+
+欢迎提 Issue 和 Pull Request。开始前请先看下面的“红线”。
+
+## 红线：不要提交这些东西
+
+这个项目读取的是用户自己的扇贝账号，仓库公开，所以：
+
+1. **任何凭据或账号信息**：`auth_token`、Cookie、手机号、验证码、用户名、session id，包括接口调试工具（Apifox、Postman、HAR 文件）的导出文件。`.gitignore` 里已经排除了 `*.Apifox.json` 和 `.env*`，但不要依赖它。
+2. **扇贝的内容**：词义、例句、译文、出处、音频，包括从接口里复制出来的“就几条”的样本。版权归扇贝及其词典授权方。
+3. **能识别个人的数据**：你的词库文件、学习进度、截图里的桌面。
+
+测试数据的做法见下面的“测试数据”。提交前可以用 `git diff --cached` 过一眼；如果不小心提交了，**不要只在新提交里删除**，旧提交仍在历史里，请先联系维护者处理历史。
+
+## 开发环境
+
+需要 Node 22 以上和 macOS（浮窗、托盘、端到端检查都依赖 macOS）。
+
+```bash
+npm install
+# Electron 45 不再在 npm install 时自动下载二进制，需要手动拉一次（国内用镜像）
+ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js
+
+npm run dev          # 开发模式，带热更新
+npm test             # 单元测试
+npm run typecheck    # 主进程和渲染进程的类型检查
+npm run build        # 构建到 out/
+npm run dist         # 打 dmg 到 dist/（Apple 芯片）
+```
+
+打包时 electron-builder 会下载 dmg 工具，国内网络下加：
+`ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/`
+
+开发时的环境变量（只在未打包时生效）：
+
+| 变量 | 作用 |
+| --- | --- |
+| `STUDYWORD_DEV_TOKEN` | 直接提供登录 token，只放内存，不落盘 |
+| `STUDYWORD_USER_DATA` | 把数据目录指到别处，不碰真实数据 |
+| `STUDYWORD_E2E=1` | 设置窗口和登录窗口只加载、不弹出，端到端测试用 |
+
+调试时请务必设置 `STUDYWORD_USER_DATA`，避免改坏自己真实在用的数据。
+
+## 测试
+
+- `npm test`：单元测试，不联网，150 多个用例。覆盖解码器、接口客户端、字段映射、同步、请求量、轮播控制器、复习调度、存储、登录等。
+- `npm run smoke`：连真实扇贝接口的只读冒烟测试，需要环境变量 `SHANBAY_AUTH_TOKEN`。
+- `tests/e2e/`：端到端检查，用真实的 Electron 应用，说明见 [tests/e2e/README.md](tests/e2e/README.md)。仅限 macOS。
+
+### 测试数据
+
+仓库里的测试数据**不含任何扇贝内容**：
+
+- 映射、同步、控制器的测试用的是编造的单词和句子（`zorble`、`plinth` 之类）。
+- 解码器的对照测试有两类样本：一是服务端返回的真实密文，来自当天没有内容的接口（“今日新词”），解出来只有空结构；二是用同一套算法自己编码的、内容自编的密文，生成时已用扇贝网页端的原版解码脚本验证过能还原。
+
+新增测试时请沿用这个做法：造假数据，不要拷贝真实响应。需要真实密文时，找一个返回空列表的接口。
+
+## 提交约定
+
+- 一个提交做一件事，信息用简短的中文或英文说明做了什么。
+- 提交前跑 `npm test` 和 `npm run typecheck`。
+- 改了用户能看到的行为，同步更新 README。
+- 改了解码、同步、登录这些和扇贝交互的部分，请说明你是怎么验证的（单元测试之外，有没有用真实账号只读跑过）。
+
+## 代码结构
+
+```
+src/main/
+  shanbay/      扇贝接口：解码器、HTTP（限速、重试、412 唤醒）、字段映射
+  sync/         同步：学过的词、今日复习、后台补例句
+  learning/     轮播控制器、复习调度、词池、环境监测（空闲、视频/演示）
+  store/        本地存储：词库（按书分区）、学习进度、设置，原子写入
+  auth/         登录：令牌解析和加密存储、内嵌登录窗口
+  windows/      浮窗（置顶、不抢焦点、可拖动）、设置窗口、几何计算
+  shell/        托盘、全局快捷键、应用菜单
+src/preload/    渲染进程能调用的接口白名单
+src/renderer/   浮窗和设置页（Vue 3）
+tests/          unit（单元）、live（真实接口，只读）、e2e（端到端）、fixtures
+```
+
+几个值得知道的设计点：
+
+- **不写回扇贝**：应用只用 GET 请求，没有任何写接口调用。如果要改变这一点，请先开 Issue 讨论，这会修改用户真实的学习数据。
+- **词库按书分区**：账号的“当前词书”可能随时变（比如用户在手机上换书），所以每本书的数据分开存，换书不会清掉别的书。
+- **学过的词，不是整本书**：`learning_items` 接口返回的是用户在这本书里学过的词，`total` 是学过的数量。
+- **HTTP 412**：扇贝在准备某本书或某天的数据时返回 412，需要先请求一次 `learning/statuses` 唤醒，再每 500 毫秒重试，和网页端一致。唤醒请求必须在同一个限流槽里直接发出，不能再排进队列（会死锁）。
+- **只读渲染进程**：渲染进程只能通过 `src/preload` 暴露的白名单接口和主进程通信，主进程每个处理函数都校验来源窗口和参数。
+
+## 发布（维护者）
+
+在干净的检出里构建，保证产物只由提交内容决定：
+
+```bash
+git clone <本仓库> release && cd release && git checkout <要发布的提交或标签>
+npm ci
+ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js
+npm run dist                                  # 产物在 dist/StudyWord-<版本>-arm64.dmg
+shasum -a 256 dist/StudyWord-*.dmg            # 把校验和写进发布说明
+```
+
+然后在 GitHub 的 Releases 页面新建发布，上传 dmg。发布说明里写明构建所用的提交、校验和，以及“没有签名，首次打开需要放行”。
+
+发布前请检查：`package-lock.json` 里的下载地址是官方 registry（`registry.npmjs.org`），不是本地配置的镜像；历史里没有凭据和扇贝内容。
+
+## 路线图
+
+- **Windows**：浮窗的置顶、透明、鼠标穿透在 Electron 里是跨平台的，但这些地方要单独处理：托盘图标要 `.ico`；“视频/演示时隐藏”目前用 macOS 的 `pmset`，Windows 要换检测方式；macOS 专用的 `panel` 窗口类型；打包配置和签名。还没有在 Windows 上验证过。
+- **Intel 芯片的 Mac**：打包配置里目前只出 arm64。
+- **开发者证书签名和公证**，这样用户首次打开不会被系统拦截。
+- 学过的词很少的书（比如刚开始学的新书），词池会很小，可以考虑结合今日新词。
