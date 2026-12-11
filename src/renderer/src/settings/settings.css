@@ -25,8 +25,18 @@
 }
 
 html, body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 -apple-system, 'SF Pro Text', 'PingFang SC', system-ui, sans-serif; }
-.page { max-width: 580px; margin: 0 auto; padding: 22px 20px 40px; }
-h1 { margin: 0 0 14px; font-size: 22px; }
+/* 标签页布局：顶部固定标题和标签栏，下面的内容区自己滚动（默认尺寸下每一页都不用滚） */
+html, body { overflow: hidden; }
+.page { display: flex; flex-direction: column; height: 100vh; }
+.head { flex: none; box-sizing: border-box; width: 100%; max-width: 580px; margin: 0 auto; padding: 16px 20px 0; }
+.panels { flex: 1; min-height: 0; overflow-y: auto; }
+.panel-body { box-sizing: border-box; max-width: 580px; margin: 0 auto; padding: 16px 20px 20px; }
+h1 { margin: 0 0 10px; font-size: 22px; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tab { margin-bottom: -1px; padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); font-weight: 550; }
+.tab:hover:not(.active) { background: var(--line); color: var(--fg); }
+.tab.active { border-bottom-color: var(--accent); color: var(--fg); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 h2 { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; }
 
 .section { margin-bottom: 14px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
