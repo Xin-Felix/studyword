@@ -1,0 +1,92 @@
+import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
+import { CH, RATINGS, SYNC_KINDS, type LoginResult, type SyncKind } from '../shared/ipc'
+import type { Rating } from '../shared/progress'
+import type { Settings } from '../shared/settings'
+import type { AuthStatus, FloatState, StatsView, SyncStatus } from '../shared/state'
+import type { FloatWindow } from './windows/float-window'
+import type { SettingsWindow } from './windows/settings-window'
+import type { Services } from './services'
+
+export interface IpcContext {
+  services: Services
+  float: () => FloatWindow
+  settingsWin: SettingsWindow
+  openSettings(): void
+  loginWithWindow(): Promise<LoginResult>
+  loginWithToken(text: string): Promise<LoginResult>
+  logout(): Promise<AuthStatus>
+  startSync(kind: SyncKind): Promise<void>
+  resetPosition(): void
+  stats(): StatsView
+}
+
+type AnyEvent = IpcMainEvent | IpcMainInvokeEvent
+
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
+/** 注册全部 IPC。每个处理函数都先确认消息来自对应的窗口，再校验参数。 */
+export function registerIpc(ctx: IpcContext): () => void {
+  const { controller, settings, auth, sync } = ctx.services
+  const fromFloat = (e: AnyEvent): boolean => e.sender === ctx.float().win.webContents
+  const fromSettings = (e: AnyEvent): boolean => !!ctx.settingsWin.webContents && e.sender === ctx.settingsWin.webContents
+  const channels: string[] = []
+
+  const on = (ch: string, guard: (e: AnyEvent) => boolean, fn: (...args: unknown[]) => void): void => {
+    channels.push(ch)
+    ipcMain.on(ch, (e, ...args) => guard(e) && fn(...args))
+  }
+  const handle = <T>(ch: string, guard: (e: AnyEvent) => boolean, fn: (...args: unknown[]) => T | Promise<T>): void => {
+    channels.push(ch)
+    ipcMain.handle(ch, (e, ...args) => {
+      if (!guard(e)) throw new Error('不允许的调用来源')
+      return fn(...args)
+    })
+  }
+
+  // —— 浮窗 ——
+  handle<FloatState>(CH.floatGetState, fromFloat, () => controller.getState())
+  on(CH.floatHover, fromFloat, (h) => controller.setHover(h === true))
+  on(CH.floatResize, fromFloat, (h) => {
+    const n = num(h)
+    if (n !== null) ctx.float().setContentHeight(n)
+  })
+  on(CH.floatRate, fromFloat, (r) => RATINGS.includes(r as Rating) && controller.rate(r as Rating))
+  on(CH.floatNext, fromFloat, () => controller.next())
+  on(CH.floatTogglePin, fromFloat, () => controller.togglePin())
+  on(CH.floatCycleExample, fromFloat, () => controller.cycleExample())
+  on(CH.floatDragStart, fromFloat, (x, y) => num(x) !== null && num(y) !== null && ctx.float().dragStart(x as number, y as number))
+  on(CH.floatDragMove, fromFloat, (x, y) => num(x) !== null && num(y) !== null && ctx.float().dragMove(x as number, y as number))
+  on(CH.floatDragEnd, fromFloat, () => ctx.float().dragEnd())
+  // 设置页和浮窗都可以打开设置
+  on(CH.openSettings, (e) => fromFloat(e) || fromSettings(e), () => ctx.openSettings())
+
+  // —— 设置页 ——
+  handle<Settings>(CH.settingsGet, fromSettings, () => settings.get())
+  handle<Settings>(CH.settingsSet, fromSettings, (patch) => {
+    if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) throw new Error('设置格式不对')
+    // position 只允许由拖动和“重置位置”修改
+    const { position: _ignored, ...rest } = patch as Partial<Settings>
+    return settings.update(rest)
+  })
+  handle<void>(CH.resetPosition, fromSettings, () => ctx.resetPosition())
+  handle<AuthStatus>(CH.authGet, fromSettings, () => auth.getStatus())
+  handle<LoginResult>(CH.authLoginWindow, fromSettings, () => ctx.loginWithWindow())
+  handle<LoginResult>(CH.authLoginToken, fromSettings, (text) => {
+    if (typeof text !== 'string' || text.length > 8192) throw new Error('内容不合法')
+    return ctx.loginWithToken(text)
+  })
+  handle<AuthStatus>(CH.authLogout, fromSettings, () => ctx.logout())
+  handle<SyncStatus>(CH.syncGet, fromSettings, () => sync.getStatus())
+  handle<void>(CH.syncStart, fromSettings, (kind) => {
+    if (!SYNC_KINDS.includes(kind as SyncKind)) throw new Error('未知的同步类型')
+    return ctx.startSync(kind as SyncKind)
+  })
+  handle<StatsView>(CH.statsGet, fromSettings, () => ctx.stats())
+
+  return () => {
+    for (const ch of channels) {
+      ipcMain.removeAllListeners(ch)
+      ipcMain.removeHandler(ch)
+    }
+  }
+}
