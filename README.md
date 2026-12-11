@@ -38,7 +38,7 @@
 
 ## 安装
 
-**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但目前只在 macOS 27 上测试过，其他版本没有验证。Intel 芯片的 Mac 暂不支持。Windows 有实验性的打包脚本（NSIS 安装包 + zip，x64），但还没有在 Windows 上实际跑过，也没有现成的 exe 下载，需要自己在 Windows 上打包，见 [CONTRIBUTING.md](CONTRIBUTING.md) 的“在 Windows 上打包（实验性）”一节。
+**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但目前只在 macOS 27 上测试过，其他版本没有验证。Intel 芯片的 Mac 暂不支持。Windows 提供 x64 安装包和免安装 zip（在 Releases 页面下载），但还没有在 Windows 上实际跑过验证，遇到问题欢迎反馈；也可以自己在 Windows 上打包，见 [CONTRIBUTING.md](CONTRIBUTING.md) 的“在 Windows 上打包（实验性）”一节。
 
 **词书**：目前只用「考研英语词汇红宝书」完整验证过。其他词书（四六级、专四专八、自建词书等）理论上走同样的接口，但真题例句、词频这类功能是否都有、显示是否正确，没有验证过，遇到问题欢迎反馈。
 
