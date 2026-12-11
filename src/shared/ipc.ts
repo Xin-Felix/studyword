@@ -1,0 +1,81 @@
+import type { Rating } from './progress'
+import type { Settings } from './settings'
+import type { AuthStatus, FloatState, StatsView, SyncStatus } from './state'
+
+/** 主进程和渲染进程之间的通道名，两边都从这里引用，避免拼写不一致 */
+export const CH = {
+  floatGetState: 'float:get-state',
+  floatState: 'float:state',
+  floatPlay: 'float:play',
+  floatHover: 'float:hover',
+  floatResize: 'float:resize',
+  floatRate: 'float:rate',
+  floatNext: 'float:next',
+  floatTogglePin: 'float:toggle-pin',
+  floatCycleExample: 'float:cycle-example',
+  floatDragStart: 'float:drag-start',
+  floatDragMove: 'float:drag-move',
+  floatDragEnd: 'float:drag-end',
+  openSettings: 'app:open-settings',
+  settingsGet: 'settings:get',
+  settingsSet: 'settings:set',
+  settingsChanged: 'settings:changed',
+  resetPosition: 'settings:reset-position',
+  authGet: 'auth:get',
+  authChanged: 'auth:changed',
+  authLoginWindow: 'auth:login-window',
+  authLoginToken: 'auth:login-token',
+  authLogout: 'auth:logout',
+  syncGet: 'sync:get',
+  syncChanged: 'sync:changed',
+  syncStart: 'sync:start',
+  statsGet: 'stats:get'
+} as const
+
+export type PlayKind = 'word' | 'example'
+export type SyncKind = 'book' | 'today' | 'extras'
+export const SYNC_KINDS: readonly SyncKind[] = ['book', 'today', 'extras']
+export const RATINGS: readonly Rating[] = ['known', 'vague', 'unknown']
+
+export type Unsubscribe = () => void
+
+export interface FloatApi {
+  getState(): Promise<FloatState>
+  onState(cb: (s: FloatState) => void): Unsubscribe
+  onPlay(cb: (kind: PlayKind) => void): Unsubscribe
+  hover(hovering: boolean): void
+  resize(height: number): void
+  rate(rating: Rating): void
+  next(): void
+  togglePin(): void
+  cycleExample(): void
+  dragStart(screenX: number, screenY: number): void
+  dragMove(screenX: number, screenY: number): void
+  dragEnd(): void
+  openSettings(): void
+}
+
+export interface LoginResult extends AuthStatus {
+  error?: string
+}
+
+export interface SettingsApi {
+  getSettings(): Promise<Settings>
+  setSettings(patch: Partial<Settings>): Promise<Settings>
+  onSettings(cb: (s: Settings) => void): Unsubscribe
+  resetPosition(): Promise<void>
+  getAuth(): Promise<AuthStatus>
+  onAuth(cb: (a: AuthStatus) => void): Unsubscribe
+  loginWithWindow(): Promise<LoginResult>
+  loginWithToken(text: string): Promise<LoginResult>
+  logout(): Promise<AuthStatus>
+  getSync(): Promise<SyncStatus>
+  onSync(cb: (s: SyncStatus) => void): Unsubscribe
+  startSync(kind: SyncKind): Promise<void>
+  getStats(): Promise<StatsView>
+}
+
+export interface Api {
+  float: FloatApi
+  settings: SettingsApi
+}

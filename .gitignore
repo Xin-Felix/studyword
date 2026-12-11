@@ -1,0 +1,11 @@
+node_modules/
+out/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# 接口文档导出里带有可用的登录 Cookie，不要提交
+*.Apifox.json
+.env
+.env.*

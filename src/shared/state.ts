@@ -1,0 +1,55 @@
+import type { BookInfo, Word } from './words'
+import type { DayStats, Rating } from './progress'
+import type { Accent, Mode, RecallFirst } from './settings'
+
+export type PauseReason = 'user' | 'idle' | 'hover' | 'media'
+export type FloatView = 'word' | 'login' | 'syncing' | 'empty'
+
+/** 主进程推给浮窗的完整显示状态 */
+export interface FloatState {
+  view: FloatView
+  /** login/syncing/empty 时显示的文字 */
+  message: string
+  word: Word | null
+  exampleIndex: number
+  expanded: boolean
+  /** 用户点击固定展开（鼠标移开也不收起） */
+  pinned: boolean
+  paused: PauseReason[]
+  mode: Mode
+  recallFirst: RecallFirst
+  accent: Accent
+  sentenceRate: number
+  /** 不挡路的提示，如登录已过期；没有则为 null */
+  notice: string | null
+  /** 最近一次评分，用于做一下反馈动画 */
+  lastRating: Rating | null
+  /** 每次换词自增，渲染端据此重置状态 */
+  seq: number
+}
+
+export interface AuthStatus {
+  state: 'none' | 'checking' | 'ok' | 'expired'
+  /** token 过期时间（毫秒） */
+  expiresAt?: number
+  book?: BookInfo
+}
+
+export interface SyncStatus {
+  phase: 'idle' | 'book' | 'today' | 'extras'
+  done: number
+  total: number
+  error?: string
+  lastBookSync: number
+  lastTodaySync: number
+  extrasDone: number
+  extrasTotal: number
+}
+
+export interface StatsView {
+  today: DayStats
+  /** 各 Leitner 盒子里的词数，下标 0..5 */
+  boxes: number[]
+  totalWords: number
+  poolSize: number
+}
