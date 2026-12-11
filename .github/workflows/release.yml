@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 版本号（不带 v）
+        required: true
+        default: "0.2.1"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            args: --mac --arm64
+          - os: windows-latest
+            args: --win --x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm version ${{ inputs.version }} --no-git-tag-version --allow-same-version
+      - run: npm run build
+      - run: npx electron-builder ${{ matrix.args }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: |
+            dist/*.dmg
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - run: ls -la artifacts
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## StudyWord v${{ inputs.version }}
+
+          - 新增浮窗外观设置：大小、透明度、背景色、文字色（设置 → 外观）。
+          - 新增 Windows x64 安装包和免安装 zip。还没有在 Windows 上实际跑过验证，遇到问题欢迎反馈；首次运行会被 SmartScreen 拦一下，点“更多信息 → 仍要运行”。
+          - 含 v0.2.0 的可选功能“同步到扇贝”（默认关闭，开启后评分写回扇贝真实学习记录、不可逆，详见 README）。
+          - Mac 版仍为 Apple 芯片 dmg，没有开发者证书签名，首次打开需在“系统设置 → 隐私与安全性”点“仍要打开”。
+          EOF
+          gh release create "v${{ inputs.version }}" artifacts/* --repo ${{ github.repository }} --title "StudyWord v${{ inputs.version }}" --notes-file notes.md --latest
