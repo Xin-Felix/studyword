@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AccountSection from './AccountSection.vue'
+import AppearanceSection from './AppearanceSection.vue'
 import BehaviorSection from './BehaviorSection.vue'
 import FloatSection from './FloatSection.vue'
 import StatsSection from './StatsSection.vue'
@@ -18,6 +19,7 @@ const { settings, auth, sync, stats, writeback, patch } = useSettingsData()
     <template v-if="settings">
       <WritebackSection :settings="settings" :auth="auth" :status="writeback" @patch="patch" />
       <FloatSection :settings="settings" @patch="patch" />
+      <AppearanceSection :settings="settings" @patch="patch" />
       <BehaviorSection :settings="settings" @patch="patch" />
     </template>
     <StatsSection :stats="stats" />

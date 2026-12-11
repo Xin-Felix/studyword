@@ -66,3 +66,5 @@ kbd { display: inline-block; min-width: 92px; margin-right: 12px; padding: 1px 8
 .warnbox { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 8px; }
 .warnbox ul { margin: 6px 0 8px; padding-left: 18px; }
 .warnbox li { margin: 2px 0; }
+.inline-actions { display: flex; flex-direction: row !important; align-items: center; gap: 8px; }
+input[type='color'] { box-sizing: border-box; width: 44px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; }
