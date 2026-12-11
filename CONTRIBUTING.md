@@ -96,6 +96,7 @@ tests/          unit（单元）、live（真实接口，只读）、e2e（端�
 - **今日列表包含还没学的新词**：`today_learning_items` 的 `NEW` 类型是今天排给用户的新词，它们不在 `learning_items` 里（熟悉度记为 0），所以本机词库 = 学过的词 + 今日新词，默认词池也包含它们。
 - **HTTP 412**：扇贝在准备某本书或某天的数据时返回 412，需要先请求一次 `learning/statuses` 唤醒，再每 500 毫秒重试，和网页端一致。唤醒请求必须在同一个限流槽里直接发出，不能再排进队列（会死锁）。
 - **只读渲染进程**：渲染进程只能通过 `src/preload` 暴露的白名单接口和主进程通信，主进程每个处理函数都校验来源窗口和参数。
+- **浮窗大小是 CSS `transform: scale`**：渲染端把卡片按 `--scale` 缩放（布局尺寸不变），主进程按同一个比例换算窗口宽高（`FloatWindow.setScale`，窗口朝屏幕中间长，见 `geometry.ts` 的 `rescaledBounds`），渲染端上报的是缩放后的视觉高度（`getBoundingClientRect`）。`html, body` 必须和窗口一样高（`appearance.css`），否则 body 的 `overflow: hidden` 会按没缩放的布局高度，把放大的部分裁掉。透明度和颜色只改卡片上的 CSS 变量，换算在 `src/shared/appearance.ts`（纯函数，有单元测试）。
 
 ## 发布（维护者）
 
