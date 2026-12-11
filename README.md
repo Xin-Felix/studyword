@@ -1,8 +1,10 @@
 # StudyWord
 
+[![Release](https://img.shields.io/github/v/release/Xin-Felix/studyword)](https://github.com/Xin-Felix/studyword/releases/latest) [![Downloads](https://img.shields.io/github/downloads/Xin-Felix/studyword/total)](https://github.com/Xin-Felix/studyword/releases) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 扇贝单词的桌面浮窗：把你在扇贝里正在学和学过的词放到屏幕角落，没事瞟一眼就能复习。
 
-*A small always-on-top card for macOS (Windows build available) that shows the words you are learning and have learned in Shanbay (扇贝单词), so you can review them at a glance. Unofficial.*
+*A small always-on-top desktop card for macOS and Windows that shows the words you are learning and have learned in Shanbay (扇贝单词), so you can review them at a glance. Unofficial.*
 
 > **非官方项目**，与扇贝网（shanbay.com）没有任何关联或授权。使用前请阅读[声明](#声明)。
 
@@ -90,7 +92,7 @@
 - “看视频或演示时隐藏浮窗”目前只在 macOS 上有效。
 - 点浮窗时可能会抢走别的窗口的焦点（macOS 版用专门的窗口类型避免了，Windows 上没有这个类型）。
 - 数据在 `%APPDATA%\StudyWord\`，卸载程序默认不会删它。
-- 想自己打包，或者看还有哪些地方没验证：[CONTRIBUTING.md](CONTRIBUTING.md) 的“在 Windows 上打包（实验性）”一节。
+- 想自己打包，或者看还有哪些地方没验证：[CONTRIBUTING.md](CONTRIBUTING.md) 的“在 Windows 上打包”一节。
 
 ## 使用
 
@@ -175,9 +177,11 @@ Windows 上是 Ctrl + Alt + 同样的字母或数字。
 
 **怎么更新？**
 点托盘图标 → “设置…” → “关于” → “检查更新”（默认每次启动也会自动查一次，有新版本时“关于”标签上会有红点）。发现新版本后点“前往下载”，在 Releases 页面下载新的安装包：Mac 上把新的 `StudyWord` 拖进“应用程序”覆盖旧的，Windows 上运行新的安装包。词库、学习进度和设置都在用户数据目录里，不会丢。Mac 换新版本后可能再弹一次钥匙串授权框，点“始终允许”。检查失败多半是连不上 GitHub（可能需要代理），可以直接去 [Releases](https://github.com/Xin-Felix/studyword/releases) 页面看。
+
 **怎么彻底卸载？**
 - macOS：把 `StudyWord` 从应用程序里拖进废纸篓，再删除 `~/Library/Application Support/StudyWord/`。钥匙串里可能留着名为 “StudyWord Safe Storage” 的条目，可以在“钥匙串访问”里删掉。
 - Windows：在“设置 → 应用”里卸载（免安装版直接删文件夹）。卸载程序默认不删你的数据，想删干净再删除 `%APPDATA%\StudyWord\`。
+
 ## 隐私与安全
 
 - 登录凭据（`auth_token`）用系统提供的加密存储保存在本机（macOS 是钥匙串，Windows 是系统的数据保护接口）；加密不可用时退回到权限为 600 的文件。凭据不会写进日志。
