@@ -1,20 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StatsView } from '../../../shared/state'
+import { isMacPlatform, keyTokens, SHORTCUT_ROWS } from '../lib/keys'
 
 const props = defineProps<{ stats: StatsView | null }>()
 
 const BOX_LABELS = ['3 分钟', '10 分钟', '1 小时', '1 天', '3 天', '7 天']
 const max = computed(() => Math.max(1, ...(props.stats?.boxes ?? [0])))
 
-const KEYS = [
-  ['⌃⌥N', '下一个'],
-  ['⌃⌥P', '读单词'],
-  ['⌃⌥R', '展开 / 收起'],
-  ['⌃⌥H', '显示 / 隐藏浮窗'],
-  ['⌃⌥S', '暂停 / 继续轮播'],
-  ['⌃⌥1 / 2 / 3', '认识 / 模糊 / 不认识']
-]
+// 快捷键按系统显示：macOS 用 ⌃ ⌥ 符号，Windows 用 Ctrl + Alt
+const mac = isMacPlatform(navigator.platform)
+const rows = SHORTCUT_ROWS.map((row) => ({ label: row.label, tokens: keyTokens(row, mac) }))
 </script>
 
 <template>
@@ -33,6 +29,16 @@ const KEYS = [
   </section>
   <section class="section">
     <h2>快捷键</h2>
-    <p v-for="[k, v] in KEYS" :key="k" class="key-row"><kbd>{{ k }}</kbd>{{ v }}</p>
+    <div class="keys">
+      <template v-for="row in rows" :key="row.label">
+        <span class="caps">
+          <template v-for="(t, i) in row.tokens" :key="i">
+            <kbd v-if="t.kind === 'cap'" class="cap">{{ t.text }}</kbd>
+            <span v-else class="cap-sep">{{ t.text }}</span>
+          </template>
+        </span>
+        <span>{{ row.label }}</span>
+      </template>
+    </div>
   </section>
 </template>
