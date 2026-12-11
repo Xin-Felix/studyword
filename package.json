@@ -4,6 +4,7 @@
   "description": "桌面浮窗背单词，词库来自扇贝",
   "private": true,
   "author": "huangxin",
+  "license": "MIT",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
