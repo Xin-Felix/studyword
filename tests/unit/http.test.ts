@@ -70,6 +70,35 @@ describe('ShanbayHttp', () => {
     expect(f).toHaveBeenCalledTimes(3)
   })
 
+  it('写请求：PUT 带 JSON 正文和 auth_token，响应为空也算成功', async () => {
+    const f = vi.fn(async () => new Response('', { status: 200 }))
+    const { http } = make(f as unknown as typeof fetch)
+    await expect(http.sendJson('PUT', '/y', { a: [1] })).resolves.toBeNull()
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('https://apiv3.shanbay.com/y')
+    expect(init.method).toBe('PUT')
+    expect(init.body).toBe('{"a":[1]}')
+    expect(init.headers).toMatchObject({ Cookie: 'auth_token=tok', 'Content-Type': 'application/json' })
+  })
+
+  it('写请求出错不自动重试（服务端有没有生效不得而知，重发由调用方决定）', async () => {
+    const f = vi.fn(async () => reply(503, { msg: 'busy' }))
+    const { http, sleeps } = make(f as unknown as typeof fetch)
+    await expect(http.sendJson('PUT', '/y', {})).rejects.toMatchObject({ status: 503 })
+    expect(f).toHaveBeenCalledTimes(1)
+    expect(sleeps).toEqual([])
+  })
+
+  it('写请求：没有 token 不发请求；401 抛 AuthExpiredError；403 带上服务端提示', async () => {
+    const none = vi.fn()
+    await expect(make(none as unknown as typeof fetch, null).http.sendJson('PUT', '/y', {})).rejects.toBeInstanceOf(AuthExpiredError)
+    expect(none).not.toHaveBeenCalled()
+    const expired = async () => reply(401, { msg: '登录信息过期' })
+    await expect(make(expired as unknown as typeof fetch).http.sendJson('PUT', '/y', {})).rejects.toBeInstanceOf(AuthExpiredError)
+    const csrf = async () => reply(403, { msg: 'CSRF Failed' })
+    await expect(make(csrf as unknown as typeof fetch).http.sendJson('PUT', '/y', {})).rejects.toMatchObject({ status: 403, message: 'CSRF Failed' })
+  })
+
   it('解不开的密文抛 DecodeError', async () => {
     const f = async () => reply(200, { data: 'ZZZZ not encrypted' })
     await expect(make(f as unknown as typeof fetch).http.getJson('/x')).rejects.toBeInstanceOf(DecodeError)

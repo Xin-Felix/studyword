@@ -7,7 +7,9 @@ import type {
   RawExtExample,
   RawFreqGroup,
   RawItem,
-  RawPage
+  RawLearningSync,
+  RawPage,
+  RawSyncPut
 } from './raw'
 
 /** 实测：分页和批量参数的服务端上限都是 50 */
@@ -72,5 +74,18 @@ export class ShanbayApi {
       { ids: ids.join(','), book_id: bookId }
     )
     return r.objects
+  }
+
+  /** 今天还没学完的词和它们当前的学习状态（网页端恢复进度用的接口，只读） */
+  learningSync(bookId: string): Promise<RawLearningSync> {
+    return this.http.getJson(`/wordsapp/user_material_books/${bookId}/learning/items/sync`, {}, this.wake(bookId))
+  }
+
+  /**
+   * 上报今天的学习快照（网页端每学完一组词发一次）。这是应用里唯一的写请求，会改你真实的学习记录，
+   * 只在你打开“同步到扇贝”后才会调用；不自动重试。
+   */
+  putLearningSync(bookId: string, body: RawSyncPut): Promise<unknown> {
+    return this.http.sendJson('PUT', `/wordsapp/user_material_books/${bookId}/learning/items/sync`, body)
   }
 }

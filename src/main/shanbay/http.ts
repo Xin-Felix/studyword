@@ -46,6 +46,14 @@ export class ShanbayHttp {
     return this.throttle.run(() => this.withRetry(() => this.once<T>(path, params), options))
   }
 
+  /**
+   * 写请求。和读请求共用同一个限流队列，但出错不自动重试：
+   * 超时、5xx 之后无从得知服务端有没有已经生效，该不该重发由调用方重新读一遍最新状态再决定。
+   */
+  sendJson<T>(method: 'PUT', path: string, body: unknown): Promise<T> {
+    return this.throttle.run(() => this.write<T>(method, path, body))
+  }
+
   private async withRetry<T>(fn: () => Promise<T>, options: RequestOptions = {}): Promise<T> {
     const retries = this.opts.retries ?? 2
     let notReady = 0
@@ -80,6 +88,18 @@ export class ShanbayHttp {
     const url = `${this.opts.baseUrl ?? 'https://apiv3.shanbay.com'}${path}${query ? `?${query}` : ''}`
     const res = await this.fetchImpl(url, {
       headers: { Cookie: `auth_token=${token}`, Accept: 'application/json' },
+      signal: AbortSignal.timeout(20_000)
+    })
+    return this.parse<T>(res)
+  }
+
+  private async write<T>(method: string, path: string, body: unknown): Promise<T> {
+    const token = this.opts.getToken()
+    if (!token) throw new AuthExpiredError('还没有登录扇贝')
+    const res = await this.fetchImpl(`${this.opts.baseUrl ?? 'https://apiv3.shanbay.com'}${path}`, {
+      method,
+      headers: { Cookie: `auth_token=${token}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(20_000)
     })
     return this.parse<T>(res)
