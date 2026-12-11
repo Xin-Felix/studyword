@@ -78,3 +78,17 @@ kbd { display: inline-block; min-width: 92px; margin-right: 12px; padding: 1px 8
 .warnbox li { margin: 2px 0; }
 .inline-actions { display: flex; flex-direction: row !important; align-items: center; gap: 8px; }
 input[type='color'] { box-sizing: border-box; width: 44px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; }
+/* 关于页 */
+.about-head { display: flex; align-items: baseline; gap: 10px; }
+.about-name { font-size: 20px; font-weight: 650; }
+.about-version { color: var(--muted); font-size: 13px; }
+.about-slogan { margin: 4px 0 2px; }
+.about-free { margin: 0 0 8px; color: var(--good); font-weight: 550; }
+button.link { padding: 0; border: 0; border-radius: 0; background: none; color: var(--accent); }
+button.link:hover:not(:disabled) { background: none; text-decoration: underline; }
+.dot.warn { background: var(--warn); }
+.dot.bad { background: var(--bad); }
+.notes { margin: 6px 0 0; padding: 8px 10px; max-height: 140px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; }
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 4px; }
+.status-row .status { margin: 0; }
+.tab-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--bad); vertical-align: 2px; }

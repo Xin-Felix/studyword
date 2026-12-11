@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTab } from '../lib/tabs'
 
-const props = defineProps<{ tabs: readonly { id: string; label: string }[]; modelValue: string }>()
+const props = defineProps<{ tabs: readonly { id: string; label: string; dot?: boolean }[]; modelValue: string }>()
 const emit = defineEmits<{ 'update:modelValue': [id: string] }>()
 
 function onKey(e: KeyboardEvent): void {
@@ -25,10 +25,11 @@ function onKey(e: KeyboardEvent): void {
       role="tab"
       :aria-selected="t.id === modelValue"
       :aria-controls="`panel-${t.id}`"
+      :aria-label="t.dot ? `${t.label}，有新版本` : undefined"
       :tabindex="t.id === modelValue ? 0 : -1"
       @click="emit('update:modelValue', t.id)"
     >
-      {{ t.label }}
+      {{ t.label }}<span v-if="t.dot" class="tab-dot" />
     </button>
   </div>
 </template>
