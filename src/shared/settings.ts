@@ -27,7 +27,19 @@ export interface Settings {
   position: { x: number; y: number } | null
   /** 把浮窗上的“认识/模糊/不认识”写回扇贝（会改真实的学习记录，默认关闭，设置页里确认风险后才能打开） */
   writeBack: boolean
+  /** 浮窗整体大小：1 是默认（宽 400），字号、间距、宽度一起缩放 */
+  floatScale: number
+  /** 背景不透明度：1 完全不透明。收起的小条按它来；展开的详情卡片至少 0.9，保证看得清 */
+  floatOpacity: number
+  /** 背景色（#rrggbb）；null 跟随系统的浅色/深色 */
+  floatBg: string | null
+  /** 文字色（#rrggbb）；null 按背景色自动选深色或浅色字 */
+  floatFg: string | null
 }
+
+/** 设置页的滑块和归一化共用这两个范围 */
+export const FLOAT_SCALE_RANGE = { min: 0.7, max: 1.8 } as const
+export const FLOAT_OPACITY_RANGE = { min: 0.2, max: 1 } as const
 
 export const DEFAULT_SETTINGS: Settings = {
   intervalSec: 30,
@@ -44,5 +56,9 @@ export const DEFAULT_SETTINGS: Settings = {
   openAtLogin: false,
   visible: true,
   position: null,
-  writeBack: false
+  writeBack: false,
+  floatScale: 1,
+  floatOpacity: 0.95,
+  floatBg: null,
+  floatFg: null
 }

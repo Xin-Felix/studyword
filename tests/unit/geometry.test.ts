@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampInto, collapsedTopLeft, defaultPosition, fitToScreens, resizedBounds } from '../../src/main/windows/geometry'
+import { clampInto, collapsedTopLeft, defaultPosition, fitToScreens, rescaledBounds, resizedBounds } from '../../src/main/windows/geometry'
 
 const MAIN = { x: 0, y: 25, width: 1440, height: 875 }
 const SIDE = { x: 1440, y: 0, width: 1920, height: 1080 }
@@ -58,5 +58,21 @@ describe('geometry', () => {
     expect(clampInto({ x: -1640, y: 171, width: 400, height: 56 }, SIDE_LEFT)).toEqual({ x: -1280, y: 171, width: 400, height: 56 })
     expect(clampInto({ x: 100, y: 100, width: 400, height: 56 }, MAIN)).toEqual({ x: 100, y: 100, width: 400, height: 56 })
     expect(clampInto({ x: 900, y: 900, width: 2000, height: 56 }, MAIN)).toMatchObject({ x: 0, y: 844 })
+  })
+  it('改大小：窗口朝屏幕中间长，右下角的小条放大后右边缘和下边缘不动', () => {
+    const corner = { x: 1016, y: 820, width: 400, height: 56 }
+    expect(rescaledBounds(corner, 600, 84, MAIN)).toEqual({ x: 816, y: 792, width: 600, height: 84 })
+  })
+  it('改大小：左上角的窗口固定左边缘和上边缘，缩小时也一样', () => {
+    const tl = { x: 40, y: 60, width: 400, height: 56 }
+    expect(rescaledBounds(tl, 560, 78, MAIN)).toEqual({ x: 40, y: 60, width: 560, height: 78 })
+    expect(rescaledBounds(tl, 280, 39, MAIN)).toEqual({ x: 40, y: 60, width: 280, height: 39 })
+  })
+  it('改大小：长出屏幕的部分挪回工作区；比工作区还大时贴着左上角', () => {
+    // 中心在左半边，固定左边缘；放大后右边缘超出工作区，整体左移
+    const left = { x: 500, y: 200, width: 400, height: 56 }
+    expect(rescaledBounds(left, 1000, 90, MAIN)).toMatchObject({ x: 440, width: 1000 })
+    const mid = { x: 600, y: 300, width: 400, height: 56 }
+    expect(rescaledBounds(mid, 2000, 90, MAIN)).toMatchObject({ x: 0, width: 2000 })
   })
 })

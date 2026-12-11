@@ -6,6 +6,7 @@ import {
   clamp,
   defaultPosition,
   fitToScreens,
+  rescaledBounds,
   resizedBounds,
   type Rect
 } from './geometry'
@@ -24,16 +25,20 @@ export class FloatWindow {
   readonly win: BrowserWindow
   private height = COLLAPSED_H
   private collapsedHeight = COLLAPSED_H
+  /** 设置里的“大小”：宽高和高度上下限都按它换算，1 是默认 */
+  private scale = 1
   private expanded = false
   private clickThrough: boolean
   private ignoring = false
   private drag: { dx: number; dy: number } | null = null
 
   constructor(
-    initial: { position: Settings['position']; clickThrough: boolean },
+    initial: { position: Settings['position']; clickThrough: boolean; scale?: number },
     private readonly onMoved: (p: { x: number; y: number }) => void
   ) {
     this.clickThrough = initial.clickThrough
+    this.scale = initial.scale ?? 1
+    this.height = this.collapsedHeight = this.scaled(COLLAPSED_H)
     this.win = new BrowserWindow({
       ...this.startBounds(initial.position),
       show: false,
@@ -67,10 +72,18 @@ export class FloatWindow {
     loadPage(this.win, 'float')
   }
 
+  private scaled(n: number): number {
+    return Math.round(n * this.scale)
+  }
+
+  private get width(): number {
+    return this.scaled(FLOAT_WIDTH)
+  }
+
   private startBounds(position: Settings['position']): Rect {
     const primary = screen.getPrimaryDisplay().workArea
-    const pos = position ?? defaultPosition(primary, FLOAT_WIDTH, COLLAPSED_H, MARGIN)
-    const b = { x: pos.x, y: pos.y, width: FLOAT_WIDTH, height: COLLAPSED_H }
+    const pos = position ?? defaultPosition(primary, this.width, this.height, MARGIN)
+    const b = { x: pos.x, y: pos.y, width: this.width, height: this.height }
     return fitToScreens(b, workAreas(), primary, MARGIN)
   }
 
@@ -114,13 +127,30 @@ export class FloatWindow {
 
   /** 渲染端量出内容高度后调用 */
   setContentHeight(h: number): void {
-    const height = clamp(Math.ceil(h), MIN_H, MAX_H)
+    const height = clamp(Math.ceil(h), this.scaled(MIN_H), this.scaled(MAX_H))
     if (!this.expanded) this.collapsedHeight = height
     if (height === this.height || this.win.isDestroyed()) return
     this.height = height
     const b = this.win.getBounds()
     const area = screen.getDisplayMatching(b).workArea
-    this.win.setBounds(resizedBounds({ ...b, width: FLOAT_WIDTH }, height, area))
+    this.win.setBounds(resizedBounds({ ...b, width: this.width }, height, area))
+  }
+
+  /**
+   * 设置里改了大小：宽度、高度按比例换算，窗口朝屏幕中间长，并把新位置存下来。
+   * 精确的高度稍后由渲染端按缩放后的内容量出来再报一次。
+   */
+  setScale(scale: number): void {
+    if (scale === this.scale) return
+    const ratio = scale / this.scale
+    this.scale = scale
+    this.height = Math.round(this.height * ratio)
+    this.collapsedHeight = Math.round(this.collapsedHeight * ratio)
+    if (this.win.isDestroyed()) return
+    const b = this.win.getBounds()
+    const area = screen.getDisplayMatching(b).workArea
+    this.win.setBounds(rescaledBounds(b, this.width, this.height, area))
+    this.onMoved(this.collapsedPosition())
   }
 
   dragStart(sx: number, sy: number): void {
@@ -133,7 +163,7 @@ export class FloatWindow {
     this.win.setBounds({
       x: Math.round(sx - this.drag.dx),
       y: Math.round(sy - this.drag.dy),
-      width: FLOAT_WIDTH,
+      width: this.width,
       height: this.height
     })
   }
@@ -157,8 +187,8 @@ export class FloatWindow {
 
   resetPosition(): { x: number; y: number } {
     const primary = screen.getPrimaryDisplay().workArea
-    const pos = defaultPosition(primary, FLOAT_WIDTH, this.height, MARGIN)
-    this.win.setBounds({ ...pos, width: FLOAT_WIDTH, height: this.height })
+    const pos = defaultPosition(primary, this.width, this.height, MARGIN)
+    this.win.setBounds({ ...pos, width: this.width, height: this.height })
     return this.collapsedPosition()
   }
 

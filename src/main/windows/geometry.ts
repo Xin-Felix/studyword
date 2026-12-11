@@ -46,6 +46,18 @@ export function resizedBounds(b: Rect, newHeight: number, area: Rect): Rect {
   return { ...b, height: newHeight, y: clamp(y, area.y, Math.max(area.y, area.y + area.height - newHeight)) }
 }
 
+/**
+ * 大小变了（设置里调整缩放）：窗口在屏幕右半边就固定右边缘、否则固定左边缘，
+ * 在下半边就固定下边缘、否则固定上边缘，也就是让窗口朝屏幕中间长；长出屏幕的部分挪回工作区。
+ */
+export function rescaledBounds(b: Rect, width: number, height: number, area: Rect): Rect {
+  const anchorRight = b.x + b.width / 2 > area.x + area.width / 2
+  const anchorBottom = b.y + b.height / 2 > area.y + area.height / 2
+  const x = anchorRight ? b.x + b.width - width : b.x
+  const y = anchorBottom ? b.y + b.height - height : b.y
+  return clampInto({ x, y, width, height }, area)
+}
+
 /** 窗口当前是展开的，要存“收起时”的位置：下边缘固定则按收起高度反推上边缘 */
 export function collapsedTopLeft(b: Rect, collapsedHeight: number, area: Rect): { x: number; y: number } {
   const anchorBottom = b.y + b.height / 2 > area.y + area.height / 2

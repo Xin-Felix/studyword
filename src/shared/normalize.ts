@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, type Settings } from './settings'
+import { DEFAULT_SETTINGS, FLOAT_OPACITY_RANGE, FLOAT_SCALE_RANGE, type Settings } from './settings'
 
 const clamp = (n: unknown, min: number, max: number, fallback: number): number => {
   const v = typeof n === 'number' && Number.isFinite(n) ? n : fallback
@@ -9,6 +9,11 @@ const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T):
   allowed.includes(v as T) ? (v as T) : fallback
 
 const bool = (v: unknown, fallback: boolean): boolean => (typeof v === 'boolean' ? v : fallback)
+
+/** #rrggbb（大小写都行）整理成小写；别的写法一律当没设置 */
+const hexColor = (v: unknown): string | null => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null)
+
+const round2 = (n: number): number => Math.round(n * 100) / 100
 
 const position = (v: unknown): Settings['position'] => {
   const p = v as { x?: unknown; y?: unknown } | null
@@ -36,6 +41,10 @@ export function normalizeSettings(input: Partial<Record<keyof Settings, unknown>
     openAtLogin: bool(input.openAtLogin, d.openAtLogin),
     visible: bool(input.visible, d.visible),
     position: position(input.position),
-    writeBack: bool(input.writeBack, d.writeBack)
+    writeBack: bool(input.writeBack, d.writeBack),
+    floatScale: round2(clamp(input.floatScale, FLOAT_SCALE_RANGE.min, FLOAT_SCALE_RANGE.max, d.floatScale)),
+    floatOpacity: round2(clamp(input.floatOpacity, FLOAT_OPACITY_RANGE.min, FLOAT_OPACITY_RANGE.max, d.floatOpacity)),
+    floatBg: hexColor(input.floatBg),
+    floatFg: hexColor(input.floatFg)
   }
 }

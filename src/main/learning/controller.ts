@@ -191,6 +191,7 @@ export class FloatController {
       recallFirst: s.recallFirst,
       accent: s.accent,
       sentenceRate: s.sentenceRate,
+      look: { floatScale: s.floatScale, floatOpacity: s.floatOpacity, floatBg: s.floatBg, floatFg: s.floatFg },
       notice: this.notice,
       lastRating: this.lastRating,
       seq: this.seq

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Rating } from '../../../shared/progress'
+import { cardLook } from '../../../shared/appearance'
 import type { Accent } from '../../../shared/settings'
 import type { FloatState } from '../../../shared/state'
 import type { PlayKind } from '../../../shared/ipc'
@@ -17,6 +18,7 @@ const off: Array<() => void> = []
 let observer: ResizeObserver | null = null
 
 const flash = computed(() => (state.value?.lastRating ? `flash-${state.value.lastRating}` : ''))
+const look = computed(() => (state.value ? cardLook(state.value.look, state.value.expanded) : null))
 const FLASH_TEXT = { known: '认识 ✓', vague: '模糊', unknown: '不认识' } as const
 
 function playWord(accent?: Accent): void {
@@ -41,15 +43,26 @@ const login = (): void => window.api.float.openSettings()
 // 换词时先停掉上一个词的发音；自动发音的播放请求在状态之后到达
 watch(() => state.value?.seq, stopAudio)
 
+// 把卡片实际占的高度（含缩放）告诉主进程，窗口按它调整
+function reportSize(): void {
+  const h = card.value?.getBoundingClientRect().height
+  if (h) window.api.float.resize(h)
+}
+// 改大小时卡片自己的布局没变，ResizeObserver 不会触发，要手动报一次
+watch(
+  () => state.value?.look.floatScale,
+  async () => {
+    await nextTick()
+    reportSize()
+  }
+)
+
 onMounted(async () => {
   off.push(window.api.float.onState((s) => (state.value = s)))
   off.push(window.api.float.onPlay(onPlay))
   state.value = await window.api.float.getState()
   // 内容高度变化时通知主进程调整窗口大小
-  observer = new ResizeObserver(() => {
-    const h = card.value?.getBoundingClientRect().height
-    if (h) window.api.float.resize(h)
-  })
+  observer = new ResizeObserver(reportSize)
   if (card.value) observer.observe(card.value)
 })
 
@@ -63,7 +76,9 @@ onBeforeUnmount(() => {
   <div
     ref="card"
     class="card"
-    :class="{ expanded: state?.expanded, paused: state?.paused.length }"
+    :class="{ expanded: state?.expanded, paused: state?.paused.length, faint: look?.faint, scaled: look?.scaled }"
+    :data-tone="look?.tone ?? undefined"
+    :style="look?.vars"
     @mouseenter="it.enter"
     @mouseleave="it.leave"
     @pointerdown="it.down"

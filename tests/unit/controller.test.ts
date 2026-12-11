@@ -109,6 +109,15 @@ describe('FloatController', () => {
     expect(seen).toHaveLength(1)
   })
 
+  it('外观设置跟着状态下发，改了设置后刷新就带上新值', () => {
+    const { ctl, last, settings } = setup()
+    ctl.start()
+    expect(last().look).toEqual({ floatScale: 1, floatOpacity: 0.95, floatBg: null, floatFg: null })
+    settings.value = { ...settings.value, floatScale: 1.4, floatOpacity: 0.5, floatBg: '#1e3a8a', floatFg: '#ffffff' }
+    ctl.refresh()
+    expect(last().look).toEqual({ floatScale: 1.4, floatOpacity: 0.5, floatBg: '#1e3a8a', floatFg: '#ffffff' })
+  })
+
   it('自动换词会清掉上一次评分的提示', () => {
     const { ctl, last, advance } = setup()
     ctl.start()

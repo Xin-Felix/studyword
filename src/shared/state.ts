@@ -1,6 +1,9 @@
 import type { BookInfo, Word } from './words'
 import type { DayStats, Rating } from './progress'
-import type { Accent, Mode, RecallFirst } from './settings'
+import type { Accent, Mode, RecallFirst, Settings } from './settings'
+
+/** 浮窗的外观设置（大小、透明度、颜色），随显示状态一起推给浮窗页面 */
+export type FloatLook = Pick<Settings, 'floatScale' | 'floatOpacity' | 'floatBg' | 'floatFg'>
 
 export type PauseReason = 'user' | 'idle' | 'hover' | 'media'
 export type FloatView = 'word' | 'login' | 'syncing' | 'empty'
@@ -20,6 +23,7 @@ export interface FloatState {
   recallFirst: RecallFirst
   accent: Accent
   sentenceRate: number
+  look: FloatLook
   /** 不挡路的提示，如登录已过期；没有则为 null */
   notice: string | null
   /** 最近一次评分，用于做一下反馈动画 */

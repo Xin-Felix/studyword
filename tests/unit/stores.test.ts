@@ -21,6 +21,17 @@ describe('normalizeSettings', () => {
     const s = normalizeSettings({ intervalSec: 1, sentenceRate: 9, idleSec: 'x', mode: 'bad', position: { x: 1.4, y: NaN } })
     expect(s).toMatchObject({ intervalSec: 5, sentenceRate: 1.5, idleSec: 120, mode: 'browse', position: null })
   })
+  it('浮窗外观：默认值，大小和不透明度夹在范围内，颜色只认 #rrggbb', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({ floatScale: 1, floatOpacity: 0.95, floatBg: null, floatFg: null })
+    expect(normalizeSettings({ floatScale: 5, floatOpacity: 0 })).toMatchObject({ floatScale: 1.8, floatOpacity: 0.2 })
+    expect(normalizeSettings({ floatScale: 0.1, floatOpacity: 7 })).toMatchObject({ floatScale: 0.7, floatOpacity: 1 })
+    expect(normalizeSettings({ floatScale: 1.234, floatOpacity: 0.456 })).toMatchObject({ floatScale: 1.23, floatOpacity: 0.46 })
+    expect(normalizeSettings({ floatScale: 'big', floatOpacity: null })).toMatchObject({ floatScale: 1, floatOpacity: 0.95 })
+    expect(normalizeSettings({ floatBg: '#1E3A8A', floatFg: '#FFFFFF' })).toMatchObject({ floatBg: '#1e3a8a', floatFg: '#ffffff' })
+    for (const bad of ['red', '#fff', '1e3a8a', '#1e3a8a00', 12, {}]) {
+      expect(normalizeSettings({ floatBg: bad, floatFg: bad })).toMatchObject({ floatBg: null, floatFg: null })
+    }
+  })
   it('“同步到扇贝”默认关闭，只有明确的 true 才会打开', () => {
     expect(DEFAULT_SETTINGS.writeBack).toBe(false)
     expect(normalizeSettings({}).writeBack).toBe(false)

@@ -130,7 +130,7 @@ export async function boot(): Promise<AppHandle> {
   }
 
   float = new FloatWindow(
-    { position: settings.get().position, clickThrough: settings.get().clickThrough },
+    { position: settings.get().position, clickThrough: settings.get().clickThrough, scale: settings.get().floatScale },
     (position) => settings.update({ position })
   )
   float.win.webContents.on('did-finish-load', () => controller.emitState())
@@ -187,6 +187,7 @@ export async function boot(): Promise<AppHandle> {
     const onlyMoved = JSON.stringify({ ...next, position: null }) === JSON.stringify({ ...prev, position: null })
     if (onlyMoved) return
     float.setClickThrough(next.clickThrough)
+    if (next.floatScale !== prev.floatScale) float.setScale(next.floatScale)
     if (next.openAtLogin !== prev.openAtLogin) applyLoginItem(next.openAtLogin)
     applyVisibility()
     controller.refresh(next.pool !== prev.pool)
