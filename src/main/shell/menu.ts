@@ -5,6 +5,11 @@ import { app, Menu } from 'electron'
  * 依赖应用菜单里的角色（role）才能工作，所以仍然要装一份。
  */
 export function installAppMenu(): void {
+  // Windows 上应用菜单会变成窗口顶部的菜单栏，设置窗口不需要；窗口里的复制粘贴不靠菜单，所以直接去掉
+  if (process.platform !== 'darwin') {
+    Menu.setApplicationMenu(null)
+    return
+  }
   const template: Electron.MenuItemConstructorOptions[] = [
     { label: app.name, submenu: [{ role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'quit' }] },
     {

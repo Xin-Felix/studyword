@@ -12,6 +12,7 @@ import { createServices } from './services'
 import { installAppMenu } from './shell/menu'
 import { registerShortcuts, unregisterShortcuts } from './shell/shortcuts'
 import { AppTray } from './shell/tray'
+import { trayIconFile } from './shell/tray-icon'
 import { FloatWindow } from './windows/float-window'
 import { resourcePath } from './windows/load-page'
 import { SettingsWindow } from './windows/settings-window'
@@ -201,7 +202,7 @@ export async function boot(): Promise<AppHandle> {
     applyVisibility()
     refreshTray()
   })
-  tray = new AppTray(resourcePath('trayTemplate.png'), {
+  tray = new AppTray(resourcePath(trayIconFile()), {
     toggleVisible,
     togglePause: () => controller.toggleUserPaused(),
     next: () => controller.next(),
