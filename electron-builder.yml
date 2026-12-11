@@ -61,8 +61,6 @@ win:
     - from: resources/tray.ico
       to: tray.ico
 nsis:
-  installerIcon: build/icon.png
-  uninstallerIcon: build/icon.png
   # 向导式安装，可选安装目录；perMachine: false 表示默认装给当前用户
   oneClick: false
   perMachine: false
