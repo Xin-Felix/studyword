@@ -120,23 +120,17 @@ tests/          unit（单元）、live（真实接口，只读）、e2e（端�
 
 ## 发布（维护者）
 
-在干净的检出里构建，保证产物只由提交内容决定：
+发版走 GitHub Actions，不用本地打包、不用手动上传：
 
-```bash
-git clone <本仓库> release && cd release && git checkout <要发布的提交或标签>
-npm ci
-ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js
-npm run dist                                  # 产物在 dist/StudyWord-<版本>-arm64.dmg
-shasum -a 256 dist/StudyWord-*.dmg            # 把校验和写进发布说明
-```
+1. 把 `package.json` 里的版本号改成新版本并提交（`package-lock.json` 里的下载地址要是官方 registry `registry.npmjs.org`，不是本地镜像）。
+2. 改 `.github/workflows/release.yml` 里版本号的默认值和发布说明。
+3. 在仓库 Actions 页面手动运行 Release workflow，填版本号。它会在 macOS 和 Windows 上分别打包（dmg、安装包、zip），然后自动创建 Release 并上传三个文件。
 
-然后在 GitHub 的 Releases 页面新建发布，上传 dmg。发布说明里写明构建所用的提交、校验和，以及“没有签名，首次打开需要放行”。
+本地打包只用于调试，见下面 Windows 一节和 `npm run dist`。
 
-发布前请检查：`package-lock.json` 里的下载地址是官方 registry（`registry.npmjs.org`），不是本地配置的镜像；历史里没有凭据和扇贝内容。
+## 在 Windows 上打包
 
-## 在 Windows 上打包（实验性）
-
-**还没有在 Windows 上跑过。** 配置是在 macOS 上用 electron-builder 交叉打出安装包和 zip、核对了产物内容之后写的；脚本流程在 macOS 的 PowerShell 7 里用假的 node 和 npm 演练过。没验证的有：脚本在 Windows PowerShell 5.1 上的表现，exe 的图标和版本信息（要用 Windows 上的 rcedit，交叉打包时跳过了），安装包能否正常安装，以及应用在 Windows 上的运行表现。遇到问题请开 Issue，附上脚本的完整输出。
+正式发布包由 GitHub Actions 在 Windows 上打包，作者已在 Windows 上安装验证过基本功能。这一节是本地自己打包的方法，遇到问题请开 Issue，附上脚本的完整输出。
 
 **在虚拟机里打包**（比如 Parallels 会把 Mac 的文件夹以 `\\Mac\Home\...` 或 `\\psf\Home\...` 共享进来，Windows 的桌面、下载、文档也在其中）：脚本发现仓库在网络共享上，会先把源码复制一份到本机的 `%LOCALAPPDATA%\StudyWord-build`（不含 node_modules、dist、`.git`，也不含 `*.Apifox.json`、`.env*` 这类带凭据的文件），在那里装依赖、编译、打包，共享里的文件一个都不会改，产物在本机副本的 `dist\` 里。
 
@@ -182,7 +176,7 @@ npm run dist:win
 
 ## 路线图
 
-- **Windows**：打包脚本和配置、托盘图标、应用菜单已经按 Windows 处理（见上一节），整体还没有在 Windows 上验证过。还要做的：“视频/演示时隐藏”（现在用 macOS 的 `pmset`，Windows 要换检测方式）、`panel` 窗口类型的替代（避免点浮窗抢焦点）、代码签名。
+- **Windows**：已发布安装包和免安装 zip，基本功能在 Windows 上验证过。还要做的：“视频/演示时隐藏”（现在用 macOS 的 `pmset`，Windows 要换检测方式）、`panel` 窗口类型的替代（避免点浮窗抢焦点）、代码签名。
 - **Intel 芯片的 Mac**：打包配置里目前只出 arm64。
 - **开发者证书签名和公证**，这样用户首次打开不会被系统拦截。
 - 预习还没学的词：扇贝有“未学的词”接口（`unlearned_items`），可以加一个词池，目前没做，也没在有未学词的账号上验证过。
