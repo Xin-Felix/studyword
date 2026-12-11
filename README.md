@@ -2,7 +2,7 @@
 
 扇贝单词的桌面浮窗：把你在扇贝里正在学和学过的词放到屏幕角落，没事瞟一眼就能复习。
 
-*A small always-on-top card for macOS (an experimental Windows build is available) that shows the words you are learning and have learned in Shanbay (扇贝单词), so you can review them at a glance. Unofficial.*
+*A small always-on-top card for macOS (Windows build available) that shows the words you are learning and have learned in Shanbay (扇贝单词), so you can review them at a glance. Unofficial.*
 
 > **非官方项目**，与扇贝网（shanbay.com）没有任何关联或授权。使用前请阅读[声明](#声明)。
 
@@ -56,7 +56,7 @@
 
 ## 安装
 
-**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但目前只在 macOS 27 上测试过，其他版本没有验证。Intel 芯片的 Mac 暂不支持。Windows 10/11（x64）有实验性的安装包，见下面的 [Windows（实验性）](#windows实验性)。
+**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但目前只在 macOS 27 上测试过，其他版本没有验证。Intel 芯片的 Mac 暂不支持。Windows 10/11（x64）有安装包，见下面的 [Windows](#windows)。
 
 **词书**：目前只用「考研英语词汇红宝书」完整验证过。其他词书（四六级、专四专八、自建词书等）理论上走同样的接口，但真题例句、词频这类功能是否都有、显示是否正确，没有验证过，遇到问题欢迎反馈。
 
@@ -80,9 +80,9 @@
 
 如果系统弹出访问钥匙串的授权框（读取应用自己保存的登录凭据），点“始终允许”即可。测试中没有遇到过，但应用没有稳定的签名身份，换新版本后可能会弹。
 
-### Windows（实验性）
+### Windows
 
-在 [Releases](https://github.com/Xin-Felix/studyword/releases) 页面下载：`StudyWord-x.y.z-win-x64-setup.exe` 是安装包；`StudyWord-x.y.z-win-x64.zip` 是免安装版，解压到一个单独的文件夹，运行里面的 `StudyWord.exe`。**作者还没有在 Windows 上实际跑过验证**，下面的差异是按代码推断的，遇到问题欢迎反馈。
+在 [Releases](https://github.com/Xin-Felix/studyword/releases) 页面下载：`StudyWord-x.y.z-win-x64-setup.exe` 是安装包；`StudyWord-x.y.z-win-x64.zip` 是免安装版，解压到一个单独的文件夹，运行里面的 `StudyWord.exe`。作者已在 Windows 上安装验证过基本功能，下面的差异是已知和按代码推断的，遇到问题欢迎反馈。
 
 - 没有代码签名：第一次运行时 SmartScreen 会提示“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。
 - 浮窗在屏幕右下角；托盘图标在任务栏右下角，可能被收进“显示隐藏的图标”里，**右键**它打开菜单。
