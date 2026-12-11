@@ -2,7 +2,7 @@
 
 扇贝单词的桌面浮窗：把你在扇贝里正在学和学过的词放到屏幕角落，没事瞟一眼就能复习。
 
-*A small always-on-top card for macOS that shows the words you are learning and have learned in Shanbay (扇贝单词), so you can review them at a glance. Unofficial.*
+*A small always-on-top card for macOS (an experimental Windows build is available) that shows the words you are learning and have learned in Shanbay (扇贝单词), so you can review them at a glance. Unofficial.*
 
 > **非官方项目**，与扇贝网（shanbay.com）没有任何关联或授权。使用前请阅读[声明](#声明)。
 
@@ -11,13 +11,13 @@
   <img src="docs/float-expanded.png" width="400" alt="展开态：例句、真题词频、发音和自评按钮">
 </p>
 
-<sub>截图中的单词、释义、例句和词频数字都是示例数据，不是真实数据。</sub>
+<sub>截图里的单词、释义、例句、词频，以及设置页里的账号、词书、统计数字，都是编的示例数据，不是真实数据。</sub>
 
 ## 特性
 
 - 屏幕角落一个置顶小浮窗。默认收起成一行（单词、音标、释义），鼠标停上去展开：例句和译文、考研真题词频、美音/英音发音。
 - 例句优先用**真题例句**（带出处和年份），没有再用普通例句；词频会标出是考研、四级、六级还是高考真题。例句可以放慢语速朗读。
-- 自动轮播，鼠标悬停时暂停。你离开电脑、或在看视频/做演示时，会自动暂停或隐藏。
+- 自动轮播，鼠标悬停时暂停。你离开电脑时自动暂停；在看视频、做演示时自动隐藏（这一项目前只在 macOS 上有效）。
 - 浮窗外观可以调：**大小**、**透明度**、**背景色**和**文字色**（设置 → 外观）。背景调得再透，展开后的详情卡片也至少保持 90% 不透明；自定义背景色后，文字会按背景深浅自动用深色或浅色字。
 - 两种看词方式：**浏览**（信息全显示，适合瞟一眼）和**回忆**（先藏起答案，悬停揭晓后自评）。
 - 自评“认识 / 模糊 / 不认识”，本地用简化的 Leitner 盒子安排下次出现的时间。默认**不会回写扇贝**；想让手机和网页版里今天的学习状态跟着变，可以在设置里打开[同步到扇贝](#同步到扇贝可选)（会修改真实的学习记录，默认关闭）。
@@ -27,22 +27,40 @@
 - 设置里有“关于”页：版本号、制作人信息、检查更新。应用启动时（之后每天一次）会去 GitHub 看一眼有没有新版本，有的话在“关于”标签上亮个红点，由你自己去下载；只读版本号，不会自动下载或安装，不想查可以在设置里关掉。
 
 <details>
-<summary>更多截图：深色模式、回忆模式、设置页</summary>
+<summary>更多截图：深色模式、回忆模式、自定义外观，以及设置页的每一页</summary>
 
 <p align="center">
   <img src="docs/float-expanded-dark.png" width="400" alt="深色模式"><br>
   <img src="docs/float-recall.png" width="400" alt="回忆模式：先只显示单词"><br>
-  <img src="docs/settings.png" width="460" alt="设置页：账号与同步"><br>
-  <img src="docs/settings-look.png" width="460" alt="设置页：外观"><br>
-  <img src="docs/settings-about.png" width="460" alt="设置页：关于，版本、制作人和检查更新">
+  <img src="docs/float-custom.png" width="400" alt="自定义外观：深蓝背景、浅色文字">
 </p>
+
+设置分六页，每一页都不用往下滑：
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/settings-account.png" width="420" alt="设置页：账号与同步"><br><sub>账号与同步</sub></td>
+    <td align="center" valign="top"><img src="docs/settings-study.png" width="420" alt="设置页：学习"><br><sub>学习</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/settings-look.png" width="420" alt="设置页：外观（示例：自定义了透明度、背景色和文字色）"><br><sub>外观</sub></td>
+    <td align="center" valign="top"><img src="docs/settings-behavior.png" width="420" alt="设置页：行为"><br><sub>行为</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/settings-stats.png" width="420" alt="设置页：统计和快捷键"><br><sub>统计</sub></td>
+    <td align="center" valign="top"><img src="docs/settings-about.png" width="420" alt="设置页：关于，版本、制作人和检查更新"><br><sub>关于</sub></td>
+  </tr>
+</table>
+
 </details>
 
 ## 安装
 
-**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但目前只在 macOS 27 上测试过，其他版本没有验证。Intel 芯片的 Mac 暂不支持。Windows 提供 x64 安装包和免安装 zip（在 Releases 页面下载），但还没有在 Windows 上实际跑过验证，遇到问题欢迎反馈；也可以自己在 Windows 上打包，见 [CONTRIBUTING.md](CONTRIBUTING.md) 的“在 Windows 上打包（实验性）”一节。
+**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但目前只在 macOS 27 上测试过，其他版本没有验证。Intel 芯片的 Mac 暂不支持。Windows 10/11（x64）有实验性的安装包，见下面的 [Windows（实验性）](#windows实验性)。
 
 **词书**：目前只用「考研英语词汇红宝书」完整验证过。其他词书（四六级、专四专八、自建词书等）理论上走同样的接口，但真题例句、词频这类功能是否都有、显示是否正确，没有验证过，遇到问题欢迎反馈。
+
+**macOS 安装：**
 
 1. 在 [Releases](https://github.com/Xin-Felix/studyword/releases) 页面下载 `StudyWord-x.y.z-arm64.dmg`。
 2. 打开 dmg，把 `StudyWord` 拖进 `Applications`（应用程序）。
@@ -61,6 +79,18 @@
   ```
 
 如果系统弹出访问钥匙串的授权框（读取应用自己保存的登录凭据），点“始终允许”即可。测试中没有遇到过，但应用没有稳定的签名身份，换新版本后可能会弹。
+
+### Windows（实验性）
+
+在 [Releases](https://github.com/Xin-Felix/studyword/releases) 页面下载：`StudyWord-x.y.z-win-x64-setup.exe` 是安装包；`StudyWord-x.y.z-win-x64.zip` 是免安装版，解压到一个单独的文件夹，运行里面的 `StudyWord.exe`。**作者还没有在 Windows 上实际跑过验证**，下面的差异是按代码推断的，遇到问题欢迎反馈。
+
+- 没有代码签名：第一次运行时 SmartScreen 会提示“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。
+- 浮窗在屏幕右下角；托盘图标在任务栏右下角，可能被收进“显示隐藏的图标”里，**右键**它打开菜单。
+- 快捷键是 Ctrl + Alt + 字母或数字，对应下面表格里的 ⌃⌥。
+- “看视频或演示时隐藏浮窗”目前只在 macOS 上有效。
+- 点浮窗时可能会抢走别的窗口的焦点（macOS 版用专门的窗口类型避免了，Windows 上没有这个类型）。
+- 数据在 `%APPDATA%\StudyWord\`，卸载程序默认不会删它。
+- 想自己打包，或者看还有哪些地方没验证：[CONTRIBUTING.md](CONTRIBUTING.md) 的“在 Windows 上打包（实验性）”一节。
 
 ## 使用
 
@@ -95,6 +125,8 @@
 | ⌃⌥H | 显示 / 隐藏浮窗 |
 | ⌃⌥S | 暂停 / 继续轮播 |
 | ⌃⌥1 / 2 / 3 | 认识 / 模糊 / 不认识 |
+
+Windows 上是 Ctrl + Alt + 同样的字母或数字。
 
 ### 设置
 
@@ -144,12 +176,12 @@
 **怎么更新？**
 点托盘图标 → “设置…” → “关于” → “检查更新”（默认每次启动也会自动查一次，有新版本时“关于”标签上会有红点）。发现新版本后点“前往下载”，在 Releases 页面下载新的安装包：Mac 上把新的 `StudyWord` 拖进“应用程序”覆盖旧的，Windows 上运行新的安装包。词库、学习进度和设置都在用户数据目录里，不会丢。Mac 换新版本后可能再弹一次钥匙串授权框，点“始终允许”。检查失败多半是连不上 GitHub（可能需要代理），可以直接去 [Releases](https://github.com/Xin-Felix/studyword/releases) 页面看。
 **怎么彻底卸载？**
-把 `StudyWord` 从应用程序里拖进废纸篓，再删除 `~/Library/Application Support/StudyWord/`。钥匙串里可能留着名为 “StudyWord Safe Storage” 的条目，可以在“钥匙串访问”里删掉。
-
+- macOS：把 `StudyWord` 从应用程序里拖进废纸篓，再删除 `~/Library/Application Support/StudyWord/`。钥匙串里可能留着名为 “StudyWord Safe Storage” 的条目，可以在“钥匙串访问”里删掉。
+- Windows：在“设置 → 应用”里卸载（免安装版直接删文件夹）。卸载程序默认不删你的数据，想删干净再删除 `%APPDATA%\StudyWord\`。
 ## 隐私与安全
 
-- 登录凭据（`auth_token`）用系统钥匙串加密后保存在本机；钥匙串不可用时退回到权限为 600 的文件。凭据不会写进日志。
-- 词库、学习进度、设置都在本机的 `~/Library/Application Support/StudyWord/`：`words.json`、`progress.json`、`settings.json`、`secrets.bin`，以及待同步到扇贝的评分 `outbox.json`（没打开同步时是空的）。
+- 登录凭据（`auth_token`）用系统提供的加密存储保存在本机（macOS 是钥匙串，Windows 是系统的数据保护接口）；加密不可用时退回到权限为 600 的文件。凭据不会写进日志。
+- 词库、学习进度、设置都在本机的用户数据目录（macOS：`~/Library/Application Support/StudyWord/`，Windows：`%APPDATA%\StudyWord\`）：`words.json`、`progress.json`、`settings.json`、`secrets.bin`，以及待同步到扇贝的评分 `outbox.json`（没打开同步时是空的）。
 - 应用只访问这几个地方：扇贝的 `web.shanbay.com`（登录页）、`apiv3.shanbay.com`（接口）和接口返回的发音音频地址（`*.baydn.com`），以及检查更新用的 `api.github.com`。后者每次启动、之后每天一次，只读本项目最新发布的版本号：一个 GET 请求，不带 cookie 和任何账号信息，请求头里只有应用名和版本号；在“设置 → 关于”里可以关掉自动检查，手动点“检查更新”才会查。**没有任何统计、遥测或上报**，也没有第三方运行时依赖。
 - 应用不使用摄像头、麦克风、定位、通知：页面发起的这类权限请求一律被拒绝（有端到端测试）。应用的 `Info.plist` 里仍带有 Electron 模板的默认用途说明文字，这是框架自带的，应用并不会请求这些权限。
 - 请求量很低：请求串行并限速（相邻请求至少间隔 0.3 秒），首次完整同步约 550 次，之后每次启动 1 次校验，每天第一次启动再多约 20 次。打开“同步到扇贝”后，评分之后每隔几秒最多再多 2 次请求（读一次状态、写一次快照）。
@@ -165,12 +197,12 @@
 
 ## 反馈与参与
 
-- **遇到问题**：到 [Issues](https://github.com/Xin-Felix/studyword/issues) 反馈，请写明应用版本、macOS 版本和复现步骤。**不要贴出 `auth_token`、Cookie 或 `secrets.bin`**；需要日志的话，在终端里运行 `/Applications/StudyWord.app/Contents/MacOS/StudyWord` 可以看到输出，贴之前请检查一遍。
+- **遇到问题**：到 [Issues](https://github.com/Xin-Felix/studyword/issues) 反馈，请写明应用版本、系统（macOS 或 Windows）版本和复现步骤。**不要贴出 `auth_token`、Cookie 或 `secrets.bin`**；需要日志的话，macOS 上在终端里运行 `/Applications/StudyWord.app/Contents/MacOS/StudyWord`，Windows 上在命令行里运行安装目录里的 `StudyWord.exe`，就能看到输出，贴之前请检查一遍。
 - **想改代码**：欢迎提 Pull Request，开发环境、测试、目录结构和提交约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。**请不要往仓库里提交扇贝的词义、例句、音频或任何账号信息**，细则也在那里。
 
 ## 许可证
 
-本项目的代码按 [MIT 许可证](LICENSE) 发布。安装包里的 Electron、Chromium、Vue 等第三方组件的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，也随安装包放在 `StudyWord.app/Contents/Resources/licenses/` 里。
+本项目的代码按 [MIT 许可证](LICENSE) 发布。安装包里的 Electron、Chromium、Vue 等第三方组件的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，也随安装包一起带着：macOS 在 `StudyWord.app/Contents/Resources/licenses/`，Windows 在安装目录的 `resources\licenses\`。
 
 MIT 许可只覆盖本项目自己的代码。扇贝的内容、商标和接口不在其中，见上面的[声明](#声明)。
 
