@@ -143,3 +143,7 @@
 本项目的代码按 [MIT 许可证](LICENSE) 发布。安装包里的 Electron、Chromium、Vue 等第三方组件的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，也随安装包放在 `StudyWord.app/Contents/Resources/licenses/` 里。
 
 MIT 许可只覆盖本项目自己的代码。扇贝的内容、商标和接口不在其中，见上面的[声明](#声明)。
+
+## 友情链接
+
+[LINUX DO](https://linux.do) — 新的理想型社区
