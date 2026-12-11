@@ -146,7 +146,7 @@ npm run dist:win
 - 点浮窗会不会抢走别的程序的焦点：macOS 用 `panel` 窗口类型避免了，Windows 没有这个类型。如果抢焦点，可以试试给浮窗加 `focusable: false`。
 - “视频/演示时隐藏浮窗”靠 macOS 的 `pmset` 检测，Windows 上不生效。
 - 透明窗口、鼠标穿透、高分屏缩放、多显示器。
-- 全局快捷键是 `Ctrl+Alt+字母`，有的键盘布局里 `Ctrl+Alt` 等同于 `AltGr`，可能和输入冲突。
+- 全局快捷键都是 `Ctrl+Alt` 加字母或数字，有的键盘布局里 `Ctrl+Alt` 等同于 `AltGr`，可能和输入冲突。
 - 托盘图标用的是彩色应用图标（`resources/tray.ico`），16 像素下字形不清楚。
 - 端到端检查（`tests/e2e`）只支持 macOS。
 
