@@ -108,9 +108,51 @@ shasum -a 256 dist/StudyWord-*.dmg            # 把校验和写进发布说明
 
 发布前请检查：`package-lock.json` 里的下载地址是官方 registry（`registry.npmjs.org`），不是本地配置的镜像；历史里没有凭据和扇贝内容。
 
+## 在 Windows 上打包（实验性）
+
+**还没有在 Windows 上跑过。** 配置是在 macOS 上用 electron-builder 交叉打出安装包和 zip、核对了产物内容之后写的；脚本流程在 macOS 的 PowerShell 7 里用假的 node 和 npm 演练过。没验证的有：脚本在 Windows PowerShell 5.1 上的表现，exe 的图标和版本信息（要用 Windows 上的 rcedit，交叉打包时跳过了），安装包能否正常安装，以及应用在 Windows 上的运行表现。遇到问题请开 Issue，附上脚本的完整输出。
+
+需要 Windows 10 或 11（x64）、Node.js 22.12 以上，并且能联网（要下载 Electron 和 NSIS 等工具，几百 MB）。在仓库根目录的终端（PowerShell 或 cmd）里运行：
+
+```powershell
+scripts\build-win.bat              # 完整打包：装依赖、编译、出安装包和 zip
+scripts\build-win.bat -DirOnly     # 只出免安装目录 dist\win-unpacked，最快，建议先用这个试
+scripts\build-win.bat -SkipInstall # 依赖已经装好，跳过 npm ci 和 Electron 下载
+scripts\build-win.bat -NoMirror    # 不用国内镜像（默认用 npmmirror）
+```
+
+脚本依次做：检查 Node 版本、`npm ci --ignore-scripts`、下载 Windows 版 Electron、`npm run build`、`electron-builder --win --x64`，最后列出产物和 SHA-256。它不跑单元测试：`token-store.test.ts` 里断言了文件权限是 600，Windows 上预计会失败。
+
+也可以手动打（国内网络加上镜像变量）：
+
+```powershell
+npm ci --ignore-scripts
+$env:ELECTRON_MIRROR = 'https://npmmirror.com/mirrors/electron/'
+node node_modules\electron\install.js
+$env:ELECTRON_BUILDER_BINARIES_MIRROR = 'https://npmmirror.com/mirrors/electron-builder-binaries/'
+npm run dist:win
+```
+
+产物在 `dist\`：
+
+- `StudyWord-<版本>-win-x64-setup.exe`：安装包。向导式，可以选安装目录，配置为默认按当前用户安装；卸载时保留 `%APPDATA%\StudyWord` 里的登录凭据和学习记录。
+- `StudyWord-<版本>-win-x64.zip`：免安装版。文件直接在压缩包根目录，请解压到一个单独的文件夹，再运行 `StudyWord.exe`。
+- `latest.yml` 和 `*.blockmap`：自动更新用的元数据。应用没有自动更新，发布时只需要上面两个文件。
+
+没有代码签名，第一次运行会被 SmartScreen 拦下：点“更多信息”，再点“仍要运行”。
+
+### 和 macOS 不一样、还没验证的地方
+
+- 点浮窗会不会抢走别的程序的焦点：macOS 用 `panel` 窗口类型避免了，Windows 没有这个类型。如果抢焦点，可以试试给浮窗加 `focusable: false`。
+- “视频/演示时隐藏浮窗”靠 macOS 的 `pmset` 检测，Windows 上不生效。
+- 透明窗口、鼠标穿透、高分屏缩放、多显示器。
+- 全局快捷键是 `Ctrl+Alt+字母`，有的键盘布局里 `Ctrl+Alt` 等同于 `AltGr`，可能和输入冲突。
+- 托盘图标用的是彩色应用图标（`resources/tray.ico`），16 像素下字形不清楚。
+- 端到端检查（`tests/e2e`）只支持 macOS。
+
 ## 路线图
 
-- **Windows**：浮窗的置顶、透明、鼠标穿透在 Electron 里是跨平台的，但这些地方要单独处理：托盘图标要 `.ico`；“视频/演示时隐藏”目前用 macOS 的 `pmset`，Windows 要换检测方式；macOS 专用的 `panel` 窗口类型；打包配置和签名。还没有在 Windows 上验证过。
+- **Windows**：打包脚本和配置、托盘图标、应用菜单已经按 Windows 处理（见上一节），整体还没有在 Windows 上验证过。还要做的：“视频/演示时隐藏”（现在用 macOS 的 `pmset`，Windows 要换检测方式）、`panel` 窗口类型的替代（避免点浮窗抢焦点）、代码签名。
 - **Intel 芯片的 Mac**：打包配置里目前只出 arm64。
 - **开发者证书签名和公证**，这样用户首次打开不会被系统拦截。
 - 预习还没学的词：扇贝有“未学的词”接口（`unlearned_items`），可以加一个词池，目前没做，也没在有未学词的账号上验证过。
