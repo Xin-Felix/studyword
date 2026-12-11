@@ -48,7 +48,8 @@ dmg:
   sign: false
 # —— Windows（x64）：NSIS 安装包 + 免安装 zip。没有代码签名证书，首次运行会被 SmartScreen 拦一下 ——
 win:
-  icon: build/icon.ico
+  # 用 PNG 让 electron-builder 生成 .ico：手写的 icon.ico 小尺寸内嵌 PNG，Windows 快捷方式显示不出图标
+  icon: build/icon.png
   target:
     - target: nsis
       arch: x64
@@ -60,6 +61,8 @@ win:
     - from: resources/tray.ico
       to: tray.ico
 nsis:
+  installerIcon: build/icon.png
+  uninstallerIcon: build/icon.png
   # 向导式安装，可选安装目录；perMachine: false 表示默认装给当前用户
   oneClick: false
   perMachine: false
