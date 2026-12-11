@@ -77,6 +77,25 @@ describe('Windows 打包脚本', () => {
     expect(text.match(/[\u2010-\u2015\u2018-\u201f]/g)).toBeNull()
   })
 
+  it('build-win.ps1 把仓库复制到本机时，不复制 node_modules、dist 和带凭据的文件', () => {
+    const text = readFileSync(file('scripts/build-win.ps1'), 'utf8')
+    const line = text.split(/\r?\n/).find((l) => l.trimStart().startsWith('robocopy '))
+    expect(line).toBeDefined()
+    // 取出某个开关（/XD 排除目录、/XF 排除文件）后面跟着的名字，直到下一个开关
+    const after = (flag: string): string[] => {
+      const words = line!.trim().split(/\s+/)
+      const rest = words.slice(words.indexOf(flag) + 1)
+      const end = rest.findIndex((w) => w.startsWith('/'))
+      return (end < 0 ? rest : rest.slice(0, end)).map((w) => w.replace(/^'|'$/g, ''))
+    }
+    expect(after('/XD')).toEqual(expect.arrayContaining(['node_modules', 'dist', '.git']))
+    // *.Apifox.json 和 .env* 是 .gitignore 里标明的凭据文件
+    const secrets = ['*.Apifox.json', '.env', '.env.*']
+    expect(after('/XF')).toEqual(expect.arrayContaining(secrets))
+    const ignored = readFileSync(file('.gitignore'), 'utf8').split(/\r?\n/)
+    for (const name of secrets) expect(ignored).toContain(name)
+  })
+
   it('build-win.bat 只含 ASCII：cmd 按系统代码页读文件，非 ASCII 字符可能被错误解析', () => {
     const bat = readFileSync(file('scripts/build-win.bat'))
     expect(bat.every((b) => b < 0x80)).toBe(true)

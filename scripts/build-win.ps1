@@ -65,15 +65,29 @@ function Test-NetworkPath([string]$path) {
 
 if ($env:OS -ne 'Windows_NT') { Stop-Build '这个脚本只能在 Windows 上运行。' }
 
-# npm ci 会先清空 node_modules。共享文件夹里的那份通常是宿主系统（比如 Mac）装的，在这里删会删到一半就失败，把它弄坏
+# 脚本放在 scripts\ 下，上一级就是仓库根目录
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$copiedFromShare = $false
+
+# 仓库在网络共享或虚拟机共享文件夹里时（Parallels 的 \\Mac\Home、\\psf\Home，Windows 的桌面、下载、文档也在其中），不能直接在那里打包：
+# npm ci 会先清空 node_modules，共享里那份通常是 Mac 装的，删到一半就失败，会把它弄坏；
+# npm 起的 cmd.exe 又不支持把网络路径当工作目录，编译会找不到文件。
+# 所以先把源码复制到本机再打，共享里的文件一个都不改。不复制 node_modules、dist 这些大目录，也不复制带凭据的文件。
 if (Test-NetworkPath $PSScriptRoot) {
-  Stop-Build ("仓库在网络共享或虚拟机共享文件夹里（${PSScriptRoot}），不能在这里打包。`n" +
-    "请先放到本机磁盘再运行，例如：git clone https://github.com/Xin-Felix/studyword.git C:\work\studyword`n" +
-    "没有 git 的话，下载 https://github.com/Xin-Felix/studyword/archive/refs/heads/main.zip ，解压到 C:\work 再运行。")
+  $localBase = $env:LOCALAPPDATA
+  if (-not $localBase) { $localBase = $env:TEMP }
+  $work = Join-Path $localBase 'StudyWord-build'
+  if (Test-NetworkPath $work) { Stop-Build "本机副本的位置也在网络共享上（${work}），没法用。" }
+  Show-Step "仓库在网络共享上（${repoRoot}），先把源码复制到本机：${work}"
+  robocopy $repoRoot $work /E /XD node_modules out dist .git .vite coverage /XF '*.Apifox.json' '.env' '.env.*' '.DS_Store' /NFL /NDL /NJH /NJS /NP
+  # robocopy 的退出码 0 到 7 都是成功（复制了几个文件、有没有多余文件），8 以上才是出错
+  if ($LASTEXITCODE -ge 8) { Stop-Build "复制源码失败（robocopy 退出码 ${LASTEXITCODE}）。" }
+  $global:LASTEXITCODE = 0
+  $repoRoot = $work
+  $copiedFromShare = $true
 }
 
-# 脚本放在 scripts\ 下，切到上一级（仓库根目录）
-Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
+Set-Location -LiteralPath $repoRoot
 $root = (Get-Location).Path
 if (-not (Test-Path -LiteralPath 'package.json')) { Stop-Build "在 ${root} 下没有找到 package.json。" }
 
@@ -169,6 +183,9 @@ if ($DirOnly) {
 $clock.Stop()
 Write-Host ''
 Write-Host ('完成，用时 {0:N0} 秒。' -f $clock.Elapsed.TotalSeconds) -ForegroundColor Green
+if ($copiedFromShare) {
+  Write-Host "这次是从共享文件夹复制源码到本机再打的，产物在 ${root}\dist ，共享里的仓库没有改动。"
+}
 if (-not $DirOnly) {
   Write-Host '安装包没有代码签名：第一次运行时 SmartScreen 会提示「Windows 已保护你的电脑」，点「更多信息」，再点「仍要运行」。'
 }
