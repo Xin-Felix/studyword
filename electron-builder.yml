@@ -13,6 +13,15 @@ extraResources:
     to: trayTemplate.png
   - from: resources/trayTemplate@2x.png
     to: trayTemplate@2x.png
+  # 随安装包分发的许可证：本项目、第三方声明、Electron 和 Chromium
+  - from: LICENSE
+    to: licenses/StudyWord-LICENSE
+  - from: THIRD_PARTY_NOTICES.md
+    to: licenses/THIRD_PARTY_NOTICES.md
+  - from: node_modules/electron/dist/LICENSE
+    to: licenses/electron-LICENSE
+  - from: node_modules/electron/dist/LICENSES.chromium.html
+    to: licenses/chromium-LICENSES.html
 asar: true
 npmRebuild: false
 # 直接用本地已下载的 Electron，不再联网下载
