@@ -17,6 +17,6 @@ export function computeOverlay(auth: AuthStatus, sync: SyncStatus, wordCount: nu
     return { view: 'syncing', message: `正在同步词库${progress}` }
   }
   if (sync.error) return { view: 'empty', message: `同步失败：${sync.error}` }
-  if (sync.lastBookSync > 0) return { view: 'empty', message: '这本书里你还没有学过的词，先去扇贝学几个吧' }
+  if (sync.lastBookSync > 0) return { view: 'empty', message: '这本书里还没有可显示的词，先去扇贝学几个吧' }
   return { view: 'syncing', message: '正在准备词库…' }
 }

@@ -28,10 +28,10 @@ const num = (e: Event): number => Number((e.target as HTMLInputElement).value)
       </select>
     </label>
     <label class="field">
-      <span>词池<small>今日复习：扇贝今天要你复习的词，加上你标过不认识的。学过的全部词：这本书里你学过的所有词</small></span>
+      <span>词池<small>今日词：扇贝今天排给你的词（要学的新词和到期要复习的老词），加上你标过不认识的。全部词：本机词库里的所有词</small></span>
       <select :value="settings.pool" @change="emit('patch', { pool: ($event.target as HTMLSelectElement).value as Settings['pool'] })">
-        <option value="today">今日复习 + 难词</option>
-        <option value="book">学过的全部词</option>
+        <option value="today">今日新词和复习 + 难词</option>
+        <option value="book">全部词</option>
       </select>
     </label>
     <label class="field">

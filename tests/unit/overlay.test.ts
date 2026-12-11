@@ -34,7 +34,7 @@ describe('computeOverlay', () => {
 
   it('已登录词库为空：失败显示原因，同步完仍为空提示词书为空，还没开始提示准备中', () => {
     expect(computeOverlay({ state: 'ok' }, sync({ error: '网络错误' }), 0)).toEqual({ view: 'empty', message: '同步失败：网络错误' })
-    expect(computeOverlay({ state: 'ok' }, sync({ lastBookSync: 1 }), 0)).toMatchObject({ view: 'empty', message: expect.stringContaining('还没有学过') })
+    expect(computeOverlay({ state: 'ok' }, sync({ lastBookSync: 1 }), 0)).toMatchObject({ view: 'empty', message: expect.stringContaining('还没有可显示的词') })
     expect(computeOverlay({ state: 'ok' }, sync(), 0)).toMatchObject({ view: 'syncing', message: '正在准备词库…' })
   })
 })
