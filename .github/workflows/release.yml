@@ -6,7 +6,7 @@ on:
       version:
         description: 版本号（不带 v）
         required: true
-        default: "0.2.2"
+        default: "0.2.3"
 
 permissions:
   contents: write
@@ -58,10 +58,6 @@ jobs:
           cat > notes.md <<'EOF'
           ## StudyWord v${{ inputs.version }}
 
-          - 修复 Windows 安装后快捷方式没有图标的问题。
-          - 新增设置“关于”页：版本号和检查更新（可关）；统计页快捷键按系统显示。
-          - Windows 版已在 Windows 上安装验证基本功能；首次运行会被 SmartScreen 拦一下，点“更多信息 → 仍要运行”。
-          - 含可选功能“同步到扇贝”（默认关闭，开启后评分写回扇贝真实学习记录、不可逆，详见 README）和浮窗外观设置。
-          - Mac 版为 Apple 芯片 dmg，没有开发者证书签名，首次打开需在“系统设置 → 隐私与安全性”点“仍要打开”。
+          - 测试升级功能用的版本，功能与 v0.2.2 相同。
           EOF
           gh release create "v${{ inputs.version }}" artifacts/* --repo ${{ github.repository }} --title "StudyWord v${{ inputs.version }}" --notes-file notes.md --latest
