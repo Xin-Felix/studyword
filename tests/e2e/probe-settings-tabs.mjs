@@ -7,7 +7,7 @@ const float = await pageOf(browser, 'float.html')
 if (!(await browser.pages()).some((p) => p.url().includes('settings.html'))) await float.evaluate(() => window.api.float.openSettings())
 const page = await pageOf(browser, 'settings.html')
 const ok = (c, m) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) process.exitCode = 1 }
-const LABELS = ['账号与同步', '学习', '外观', '行为', '统计']
+const LABELS = ['账号与同步', '学习', '外观', '行为', '统计', '关于']
 const view = () => page.evaluate(() => {
   const panels = document.querySelector('.panels')
   return {
@@ -47,13 +47,13 @@ v = await view()
 ok(v.selected[0] === LABELS[1] && v.focused === LABELS[1], `→：切到“${v.selected[0]}”，焦点在“${v.focused}”`)
 await page.keyboard.press('End')
 await sleep(120)
-ok((await view()).selected[0] === LABELS[4], 'End：最后一页')
+ok((await view()).selected[0] === LABELS.at(-1), 'End：最后一页')
 await page.keyboard.press('ArrowRight')
 await sleep(120)
 ok((await view()).selected[0] === LABELS[0], '最后一页再按 →：绕回第一页')
 await page.keyboard.press('ArrowLeft')
 await sleep(120)
-ok((await view()).selected[0] === LABELS[4], '第一页按 ←：绕到最后一页')
+ok((await view()).selected[0] === LABELS.at(-1), '第一页按 ←：绕到最后一页')
 await page.keyboard.press('Home')
 await sleep(120)
 ok((await view()).selected[0] === LABELS[0], 'Home：第一页')

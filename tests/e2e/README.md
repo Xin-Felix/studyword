@@ -14,6 +14,7 @@ STUDYWORD_DEV_TOKEN="$SHANBAY_AUTH_TOKEN" tests/e2e/launch.sh
 
 `launch.sh` 会设置 `STUDYWORD_E2E=1`，设置窗口和登录窗口只加载、不弹出，不打扰你。
 测完 `tests/e2e/stop.sh`。端口默认 9333，用 `PORT` 改。
+`probe-about.mjs` 要把检查更新指到它自己起的假服务，所以启动时多带一个变量：`STUDYWORD_UPDATE_URL=http://127.0.0.1:9447/latest tests/e2e/launch.sh`（端口用 `MOCK_PORT` 改）。这时“打开链接”不会真的开浏览器，只在应用日志里留一行，脚本从日志里核对。
 
 ## 脚本
 
@@ -23,6 +24,7 @@ STUDYWORD_DEV_TOKEN="$SHANBAY_AUTH_TOKEN" tests/e2e/launch.sh
 | `probe-sync.mjs` / `wait-sync.mjs` | 首次同步：何时出词、进度、例句补全 | 是（启动时） |
 | `probe-interact.mjs` | 悬停展开、评分、固定、换例句、发音请求 | 是 |
 | `probe-settings-tabs.mjs` | 设置页标签页：默认停在第一页、一次只显示一个面板、默认窗口下每页不用滚动、键盘切换、切走再切回来输入还在 | 否 |
+| `probe-about.mjs` | 设置页“关于”：版本、制作人、链接、检查更新（本机假的 GitHub 接口：有新版本、已是最新、限流、5xx、乱码）、自动检查开关、链接只认预设名字、浮窗页没权限调用 | 否 |
 | `probe-appearance.mjs` | 浮窗外观：大小（窗口尺寸、右下角不动、点得到整张卡片）、透明度、背景色/文字色、落盘、恢复默认 | 是（浮窗里要有词） |
 | `probe-modes.mjs` | 回忆模式、自动发音、轮播间隔、悬停暂停 | 是 |
 | `probe-env.mjs` | 看视频/演示时隐藏（用 `caffeinate -d` 制造）、显示/隐藏 | 是 |
