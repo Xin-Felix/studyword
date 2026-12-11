@@ -61,6 +61,22 @@ export interface WritebackStatus {
   error?: string
 }
 
+/** “检查更新”的结果，设置页“关于”里显示用 */
+export interface UpdateStatus {
+  state: 'idle' | 'checking' | 'latest' | 'available' | 'error'
+  /** 正在运行的版本，如 0.2.1 */
+  current: string
+  /** 最新发布的版本（不带 v）；检查成功后才有 */
+  latest?: string
+  /** 最新发布的时间（毫秒），读不到为 0 */
+  publishedAt?: number
+  /** 有新版本时的更新说明（纯文本，已截短） */
+  notes?: string
+  /** 最近一次检查结束的时间（毫秒），还没检查过为 0 */
+  checkedAt: number
+  /** state 为 error 时的原因 */
+  error?: string
+}
 export interface StatsView {
   today: DayStats
   /** 各 Leitner 盒子里的词数，下标 0..5 */
