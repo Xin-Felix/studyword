@@ -45,6 +45,7 @@ export function normalizeSettings(input: Partial<Record<keyof Settings, unknown>
     floatScale: round2(clamp(input.floatScale, FLOAT_SCALE_RANGE.min, FLOAT_SCALE_RANGE.max, d.floatScale)),
     floatOpacity: round2(clamp(input.floatOpacity, FLOAT_OPACITY_RANGE.min, FLOAT_OPACITY_RANGE.max, d.floatOpacity)),
     floatBg: hexColor(input.floatBg),
-    floatFg: hexColor(input.floatFg)
+    floatFg: hexColor(input.floatFg),
+    autoCheckUpdate: bool(input.autoCheckUpdate, d.autoCheckUpdate)
   }
 }

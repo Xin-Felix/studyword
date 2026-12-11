@@ -35,6 +35,8 @@ export interface Settings {
   floatBg: string | null
   /** 文字色（#rrggbb）；null 按背景色自动选深色或浅色字 */
   floatFg: string | null
+  /** 启动后（以及之后每天）自动去 GitHub 看有没有新版本；只读版本号，不发送任何个人数据 */
+  autoCheckUpdate: boolean
 }
 
 /** 设置页的滑块和归一化共用这两个范围 */
@@ -60,5 +62,6 @@ export const DEFAULT_SETTINGS: Settings = {
   floatScale: 1,
   floatOpacity: 0.95,
   floatBg: null,
-  floatFg: null
+  floatFg: null,
+  autoCheckUpdate: true
 }
