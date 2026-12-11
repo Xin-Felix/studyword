@@ -52,7 +52,25 @@ function Assert-Native([string]$what, [string]$hint = '') {
   }
 }
 
+# 网络共享（\\主机\共享）或映射的网络盘。虚拟机里的「共享文件夹」（比如 Parallels 的 \\Mac\Home）也算
+function Test-NetworkPath([string]$path) {
+  if ($path.StartsWith('\\')) { return $true }
+  try {
+    $driveRoot = [System.IO.Path]::GetPathRoot($path)
+    return ([System.IO.DriveInfo]$driveRoot).DriveType -eq [System.IO.DriveType]::Network
+  } catch {
+    return $false
+  }
+}
+
 if ($env:OS -ne 'Windows_NT') { Stop-Build '这个脚本只能在 Windows 上运行。' }
+
+# npm ci 会先清空 node_modules。共享文件夹里的那份通常是宿主系统（比如 Mac）装的，在这里删会删到一半就失败，把它弄坏
+if (Test-NetworkPath $PSScriptRoot) {
+  Stop-Build ("仓库在网络共享或虚拟机共享文件夹里（${PSScriptRoot}），不能在这里打包。`n" +
+    "请先放到本机磁盘再运行，例如：git clone https://github.com/Xin-Felix/studyword.git C:\work\studyword`n" +
+    "没有 git 的话，下载 https://github.com/Xin-Felix/studyword/archive/refs/heads/main.zip ，解压到 C:\work 再运行。")
+}
 
 # 脚本放在 scripts\ 下，切到上一级（仓库根目录）
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)

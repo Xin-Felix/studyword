@@ -119,7 +119,9 @@ shasum -a 256 dist/StudyWord-*.dmg            # 把校验和写进发布说明
 
 **还没有在 Windows 上跑过。** 配置是在 macOS 上用 electron-builder 交叉打出安装包和 zip、核对了产物内容之后写的；脚本流程在 macOS 的 PowerShell 7 里用假的 node 和 npm 演练过。没验证的有：脚本在 Windows PowerShell 5.1 上的表现，exe 的图标和版本信息（要用 Windows 上的 rcedit，交叉打包时跳过了），安装包能否正常安装，以及应用在 Windows 上的运行表现。遇到问题请开 Issue，附上脚本的完整输出。
 
-需要 Windows 10 或 11（x64）、Node.js 22.12 以上，并且能联网（要下载 Electron 和 NSIS 等工具，几百 MB）。在仓库根目录的终端（PowerShell 或 cmd）里运行：
+**仓库要放在本机磁盘上。** 在虚拟机里打包时（比如 Parallels 会把 Mac 的文件夹以 `\\Mac\Home\...` 共享进来），不要直接用共享进来的那份：`npm ci` 会先清空 node_modules，而那份是 Mac 装的，在共享文件夹里删到一半就会失败，Mac 上的开发环境也跟着坏了（要回到 Mac 上重新 `npm ci`）。请把代码放到虚拟机自己的磁盘，例如 `git clone https://github.com/Xin-Felix/studyword.git C:\work\studyword`，或者下载 [main.zip](https://github.com/Xin-Felix/studyword/archive/refs/heads/main.zip) 解压到 `C:\work`。脚本发现仓库在网络共享上，会直接拒绝运行。
+
+需要 Windows 10 或 11（x64）、Node.js 22.12 以上，并且能联网（要下载 Electron 和 NSIS 等工具，几百 MB）。在本机磁盘上的仓库根目录，用终端（PowerShell 或 cmd）运行：
 
 ```powershell
 scripts\build-win.bat              # 完整打包：装依赖、编译、出安装包和 zip
