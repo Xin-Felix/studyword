@@ -18,7 +18,7 @@
 
 ## 安装
 
-**系统要求**：Apple 芯片的 Mac（M1 及以后），macOS 13 或更高。Intel 芯片的 Mac 和 Windows 暂不支持。
+**系统要求**：Apple 芯片的 Mac（M1 及以后）。应用声明的最低系统版本是 macOS 13，但作者只在 macOS 27 上实测过，其他版本没有验证。Intel 芯片的 Mac 和 Windows 暂不支持。
 
 1. 在 [Releases](../../releases) 页面下载 `StudyWord-x.y.z-arm64.dmg`。
 2. 打开 dmg，把 `StudyWord` 拖进 `Applications`（应用程序）。
