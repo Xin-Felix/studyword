@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { Rating } from '../../../shared/progress'
+import type { Accent } from '../../../shared/settings'
+import type { FloatState } from '../../../shared/state'
+import type { Word } from '../../../shared/words'
+import { familiarityDots, freqText } from '../lib/format'
+import { splitHighlight } from '../lib/highlight'
+import SpeakerIcon from './SpeakerIcon.vue'
+
+const props = defineProps<{ state: FloatState; word: Word; ipa: string }>()
+defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: Rating]; next: []; cycle: []; pin: []; login: [] }>()
+
+const example = computed(() => props.word.examples?.[props.state.exampleIndex] ?? null)
+const segments = computed(() => (example.value ? splitHighlight(example.value.en) : []))
+const total = computed(() => props.word.examples?.length ?? 0)
+const RATINGS: { key: Rating; label: string }[] = [
+  { key: 'known', label: '认识' },
+  { key: 'vague', label: '模糊' },
+  { key: 'unknown', label: '不认识' }
+]
+</script>
+
+<template>
+  <div class="expanded">
+    <div class="row head">
+      <span class="word big">{{ word.word }}</span>
+      <span v-if="ipa" class="ipa">/{{ ipa }}/</span>
+      <button class="chip" data-nodrag title="美音" @click="$emit('playWord', 'us')"><SpeakerIcon />美</button>
+      <button class="chip" data-nodrag title="英音" @click="$emit('playWord', 'uk')"><SpeakerIcon />英</button>
+      <span class="dots" :title="`扇贝熟悉度 ${word.familiarity}/5`">{{ familiarityDots(word.familiarity) }}</span>
+    </div>
+    <ul class="senses">
+      <li v-for="(s, i) in word.senses.slice(0, 5)" :key="i"><span class="pos">{{ s.pos }}</span>{{ s.cn || s.en }}</li>
+    </ul>
+    <div v-if="example" class="example">
+      <p class="en">
+        <template v-for="(seg, i) in segments" :key="i"><mark v-if="seg.hit">{{ seg.text }}</mark><template v-else>{{ seg.text }}</template></template>
+        <button class="chip icon-only" data-nodrag title="朗读例句" @click="$emit('playExample')"><SpeakerIcon /></button>
+      </p>
+      <p class="cn">{{ example.cn }}</p>
+      <p v-if="example.source || total > 1" class="src">
+        <span>{{ example.source }}</span>
+        <button v-if="total > 1" class="link" data-nodrag @click="$emit('cycle')">换一句 {{ state.exampleIndex + 1 }}/{{ total }}</button>
+      </p>
+    </div>
+    <p v-if="word.freq" class="freq">{{ freqText(word.freq) }}</p>
+    <p v-if="state.notice" class="notice">⚠ {{ state.notice }}<button class="link" data-nodrag @click="$emit('login')">去登录</button></p>
+    <div class="actions">
+      <button v-for="r in RATINGS" :key="r.key" class="btn" :class="r.key" data-nodrag @click="$emit('rate', r.key)">{{ r.label }}</button>
+      <span class="spacer" />
+      <button class="chip pin" :class="{ on: state.pinned }" data-nodrag :title="state.pinned ? '取消固定，鼠标移开后收起' : '固定展开，鼠标移开也不收起'" @click="$emit('pin')">{{ state.pinned ? '已固定' : '固定' }}</button>
+      <button class="link" data-nodrag @click="$emit('next')">下一个 ›</button>
+    </div>
+  </div>
+</template>
