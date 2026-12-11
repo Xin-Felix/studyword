@@ -4,9 +4,10 @@ import BehaviorSection from './BehaviorSection.vue'
 import FloatSection from './FloatSection.vue'
 import StatsSection from './StatsSection.vue'
 import SyncSection from './SyncSection.vue'
+import WritebackSection from './WritebackSection.vue'
 import { useSettingsData } from './useSettingsData'
 
-const { settings, auth, sync, stats, patch } = useSettingsData()
+const { settings, auth, sync, stats, writeback, patch } = useSettingsData()
 </script>
 
 <template>
@@ -15,6 +16,7 @@ const { settings, auth, sync, stats, patch } = useSettingsData()
     <AccountSection :auth="auth" />
     <SyncSection :auth="auth" :sync="sync" />
     <template v-if="settings">
+      <WritebackSection :settings="settings" :auth="auth" :status="writeback" @patch="patch" />
       <FloatSection :settings="settings" @patch="patch" />
       <BehaviorSection :settings="settings" @patch="patch" />
     </template>

@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Settings } from '../../../shared/settings'
-import type { AuthStatus, StatsView, SyncStatus } from '../../../shared/state'
+import type { AuthStatus, StatsView, SyncStatus, WritebackStatus } from '../../../shared/state'
 
 /** 设置页的数据：启动时取一次，之后跟着主进程的推送更新；统计每 3 秒刷新一次 */
 export function useSettingsData() {
@@ -9,6 +9,7 @@ export function useSettingsData() {
   const auth = ref<AuthStatus>({ state: 'checking' })
   const sync = ref<SyncStatus | null>(null)
   const stats = ref<StatsView | null>(null)
+  const writeback = ref<WritebackStatus>({ pending: 0, todayWords: 0, lastAt: 0 })
   const off: Array<() => void> = []
   let timer: number | undefined
 
@@ -20,7 +21,13 @@ export function useSettingsData() {
     off.push(api.onSettings((s) => (settings.value = s)))
     off.push(api.onAuth((a) => (auth.value = a)))
     off.push(api.onSync((s) => (sync.value = s)))
-    ;[settings.value, auth.value, sync.value] = await Promise.all([api.getSettings(), api.getAuth(), api.getSync()])
+    off.push(api.onWriteback((s) => (writeback.value = s)))
+    ;[settings.value, auth.value, sync.value, writeback.value] = await Promise.all([
+      api.getSettings(),
+      api.getAuth(),
+      api.getSync(),
+      api.getWriteback()
+    ])
     await loadStats()
     timer = window.setInterval(loadStats, 3000)
   })
@@ -34,5 +41,5 @@ export function useSettingsData() {
     settings.value = await api.setSettings(p)
   }
 
-  return { settings, auth, sync, stats, patch }
+  return { settings, auth, sync, stats, writeback, patch }
 }
