@@ -46,3 +46,24 @@ mac:
 dmg:
   title: StudyWord
   sign: false
+# —— Windows（x64）：NSIS 安装包 + 免安装 zip。没有代码签名证书，首次运行会被 SmartScreen 拦一下 ——
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: x64
+    - target: zip
+      arch: x64
+  artifactName: StudyWord-${version}-win-x64.${ext}
+  # 托盘图标：Windows 用彩色 .ico（macOS 的模板图片在深色任务栏上看不见）
+  extraResources:
+    - from: resources/tray.ico
+      to: tray.ico
+nsis:
+  # 向导式安装，可选安装目录；perMachine: false 表示默认装给当前用户
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  # 卸载时保留 %APPDATA%\StudyWord（登录凭据、词库和学习记录）
+  deleteAppDataOnUninstall: false
+  artifactName: StudyWord-${version}-win-x64-setup.${ext}
