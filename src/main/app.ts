@@ -9,6 +9,7 @@ import { buildPool } from './learning/pool'
 import { registerIpc } from './ipc'
 import { computeNotice, computeOverlay } from './overlay'
 import { createServices } from './services'
+import { createUpdateService, openExternal } from './update/wire'
 import { installAppMenu } from './shell/menu'
 import { registerShortcuts, unregisterShortcuts } from './shell/shortcuts'
 import { AppTray } from './shell/tray'
@@ -85,6 +86,10 @@ export async function boot(): Promise<AppHandle> {
     }
   )
   const { settings, words, progress, auth, sync, writeback, controller } = services
+  const updates = createUpdateService({
+    enabled: () => settings.get().autoCheckUpdate,
+    onStatus: (s) => settingsWin.send(CH.updateChanged, s)
+  })
 
   const updateOverlay = (): void => {
     const a = auth.getStatus()
@@ -180,6 +185,7 @@ export async function boot(): Promise<AppHandle> {
 
   const disposeIpc = registerIpc({
     services, float: () => float, settingsWin, openSettings: () => settingsWin.open(),
+    updates, openExternal,
     loginWithWindow, loginWithToken, logout, startSync, resetPosition, stats
   })
 
@@ -242,6 +248,7 @@ export async function boot(): Promise<AppHandle> {
   applyLoginItem(settings.get().openAtLogin)
   updateOverlay()
   controller.start()
+  updates.start()
   applyVisibility()
   refreshTray()
   if (auth.getStatus().state === 'ok') void sync.startup().then(() => writeback.flush())
@@ -252,6 +259,7 @@ export async function boot(): Promise<AppHandle> {
       clearInterval(ticker)
       clearInterval(daily)
       writeback.dispose()
+      updates.dispose()
       idleWatcher.stop()
       mediaWatcher.stop()
       unregisterShortcuts()

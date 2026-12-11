@@ -42,6 +42,10 @@ const api: Api = {
     onSync: listen(CH.syncChanged),
     startSync: (kind) => call(CH.syncStart, kind),
     getStats: () => call(CH.statsGet),
+    getUpdate: () => call(CH.updateGet),
+    checkUpdate: () => call(CH.updateCheck),
+    onUpdate: listen(CH.updateChanged),
+    openLink: (key) => call(CH.openLink, key),
     getWriteback: () => call(CH.writebackGet),
     onWriteback: listen(CH.writebackChanged),
     flushWriteback: () => call(CH.writebackFlush)

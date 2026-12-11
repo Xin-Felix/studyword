@@ -1,6 +1,7 @@
+import type { LinkKey } from './about'
 import type { Rating } from './progress'
 import type { Settings } from './settings'
-import type { AuthStatus, FloatState, StatsView, SyncStatus, WritebackStatus } from './state'
+import type { AuthStatus, FloatState, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from './state'
 
 /** 主进程和渲染进程之间的通道名，两边都从这里引用，避免拼写不一致 */
 export const CH = {
@@ -30,6 +31,10 @@ export const CH = {
   syncChanged: 'sync:changed',
   syncStart: 'sync:start',
   statsGet: 'stats:get',
+  updateGet: 'update:get',
+  updateCheck: 'update:check',
+  updateChanged: 'update:changed',
+  openLink: 'app:open-link',
   writebackGet: 'writeback:get',
   writebackChanged: 'writeback:changed',
   writebackFlush: 'writeback:flush'
@@ -79,6 +84,12 @@ export interface SettingsApi {
   getWriteback(): Promise<WritebackStatus>
   onWriteback(cb: (s: WritebackStatus) => void): Unsubscribe
   flushWriteback(): Promise<void>
+  getUpdate(): Promise<UpdateStatus>
+  /** 马上检查一次更新（不管“启动时自动检查”开没开），返回检查完的结果 */
+  checkUpdate(): Promise<UpdateStatus>
+  onUpdate(cb: (s: UpdateStatus) => void): Unsubscribe
+  /** 用系统浏览器打开一个预设的链接；网址只在主进程里查表 */
+  openLink(key: LinkKey): Promise<void>
 }
 
 export interface Api {

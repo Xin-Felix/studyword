@@ -2,10 +2,12 @@ import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { CH, RATINGS, SYNC_KINDS, type LoginResult, type SyncKind } from '../shared/ipc'
 import type { Rating } from '../shared/progress'
 import type { Settings } from '../shared/settings'
-import type { AuthStatus, FloatState, StatsView, SyncStatus, WritebackStatus } from '../shared/state'
+import type { AuthStatus, FloatState, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from '../shared/state'
 import type { FloatWindow } from './windows/float-window'
 import type { SettingsWindow } from './windows/settings-window'
 import type { Services } from './services'
+import { resolveLink } from './update/links'
+import type { UpdateService } from './update/service'
 
 export interface IpcContext {
   services: Services
@@ -18,6 +20,9 @@ export interface IpcContext {
   startSync(kind: SyncKind): Promise<void>
   resetPosition(): void
   stats(): StatsView
+  updates: UpdateService
+  /** 用系统浏览器打开网址（调用前已在这里查表校验过） */
+  openExternal(url: string): Promise<void>
 }
 
 type AnyEvent = IpcMainEvent | IpcMainInvokeEvent
@@ -27,6 +32,7 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 /** 注册全部 IPC。每个处理函数都先确认消息来自对应的窗口，再校验参数。 */
 export function registerIpc(ctx: IpcContext): () => void {
   const { controller, settings, auth, sync, writeback } = ctx.services
+  const { updates } = ctx
   const fromFloat = (e: AnyEvent): boolean => e.sender === ctx.float().win.webContents
   const fromSettings = (e: AnyEvent): boolean => !!ctx.settingsWin.webContents && e.sender === ctx.settingsWin.webContents
   const channels: string[] = []
@@ -84,6 +90,14 @@ export function registerIpc(ctx: IpcContext): () => void {
   handle<StatsView>(CH.statsGet, fromSettings, () => ctx.stats())
   handle<WritebackStatus>(CH.writebackGet, fromSettings, () => writeback.getStatus())
   handle<void>(CH.writebackFlush, fromSettings, () => writeback.flush())
+  // —— 关于页：检查更新、打开链接 ——
+  handle<UpdateStatus>(CH.updateGet, fromSettings, () => updates.getStatus())
+  handle<UpdateStatus>(CH.updateCheck, fromSettings, () => updates.check())
+  handle<void>(CH.openLink, fromSettings, (key) => {
+    const url = resolveLink(key, updates.latestUrl())
+    if (!url) throw new Error('不认识的链接')
+    return ctx.openExternal(url)
+  })
 
   return () => {
     for (const ch of channels) {
