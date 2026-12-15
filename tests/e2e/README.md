@@ -34,6 +34,7 @@ STUDYWORD_DEV_TOKEN="$SHANBAY_AUTH_TOKEN" tests/e2e/launch.sh
 | `probe-login.mjs` | 内嵌登录窗口抓取 cookie、手动粘贴、错误提示、退出登录 | 是（`SHANBAY_AUTH_TOKEN`） |
 | `probe-restart.mjs` | 重启后登录态恢复、token 失效后的表现 | 是 |
 | `probe-single-instance.mjs` | 第二次启动只会打开设置窗口 | 是 |
+| `probe-float-close.mjs` | 浮窗不会被 Cmd+W 关掉（对它调 `close()` 被拦下），设置窗口照常能关，应用退出时不被拦。自己起临时实例、用主进程调试端口，不碰你在用的那份 | 否 |
 | `probe-permissions.mjs` | 摄像头、麦克风、定位、通知请求一律被拒绝 | 否 |
 | `probe-packaged.mjs` | 打包版的真实登录和首次同步 | 是 |
 

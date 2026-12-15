@@ -92,9 +92,11 @@ export class FloatController {
     if (!this.currentId || this.overlay) return
     this.d.progress.recordRating(this.currentId, rating, this.now())
     this.d.onRated?.(this.currentId, rating)
-    this.pinned = false
-    this.hovering = false
-    this.suppressHover = true
+    // 固定着就保持展开，直接看下一个词；没固定时才收起，鼠标离开再进来才重新展开
+    if (!this.pinned) {
+      this.hovering = false
+      this.suppressHover = true
+    }
     this.next(rating)
   }
 

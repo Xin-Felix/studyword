@@ -1,4 +1,4 @@
-import { BrowserWindow, screen } from 'electron'
+import { app, BrowserWindow, screen } from 'electron'
 import type { Settings } from '../../shared/settings'
 import {
   clampInto,
@@ -67,6 +67,14 @@ export class FloatWindow {
     this.win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
     this.win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
     this.win.webContents.on('will-navigate', (e) => e.preventDefault())
+    // 浮窗有焦点时按 Cmd+W（菜单里的“关闭”）或 Alt+F4 会把它关掉，而浮窗没有地方可以再打开，
+    // 所以平时不让关；应用真的要退出（退出菜单、Cmd+Q、Windows 关机或注销）时放行
+    let quitting = false
+    app.on('before-quit', () => (quitting = true))
+    this.win.on('session-end', () => (quitting = true))
+    this.win.on('close', (e) => {
+      if (!quitting) e.preventDefault()
+    })
     screen.on('display-removed', () => this.refit())
     screen.on('display-metrics-changed', () => this.refit())
     loadPage(this.win, 'float')

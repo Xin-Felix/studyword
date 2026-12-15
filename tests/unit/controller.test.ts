@@ -97,6 +97,33 @@ describe('FloatController', () => {
     expect(last().expanded).toBe(true)
   })
 
+  it('固定着评分：评分照常记、换到下一个词，但仍然固定、保持展开，不收成小条', () => {
+    const { ctl, last, progress, advance } = setup()
+    ctl.start()
+    ctl.setHover(true)
+    ctl.togglePin()
+    const id = last().word!.id
+    ctl.rate('known')
+    expect(progress.get(id)).toMatchObject({ rated: 1, last: 'known' })
+    expect(last()).toMatchObject({ lastRating: 'known', expanded: true, pinned: true, seq: 2 })
+    expect(last().word!.id).not.toBe(id)
+    // 固定着就不自动换词；再评一次还是固定
+    advance(100)
+    expect(last().seq).toBe(2)
+    ctl.rate('vague')
+    expect(last()).toMatchObject({ expanded: true, pinned: true, seq: 3 })
+  })
+  it('固定着评分之后取消固定：鼠标还在卡片上就继续展开，不会被“刚评完”的屏蔽收起来', () => {
+    const { ctl, last } = setup()
+    ctl.start()
+    ctl.setHover(true)
+    ctl.togglePin()
+    ctl.rate('unknown')
+    ctl.togglePin()
+    expect(last()).toMatchObject({ expanded: true, pinned: false })
+    ctl.setHover(false)
+    expect(last().expanded).toBe(false)
+  })
   it('评分记到本地之后通知 onRated（给词和评分），没有当前词或被遮罩时不通知', () => {
     const seen: string[] = []
     const { ctl, last, progress } = setup({ onRated: (id, r) => seen.push(`${id}:${r}:${progress.get(id)?.rated}`) })
