@@ -16,7 +16,7 @@ import { useUpdate } from './useUpdate'
 
 const { settings, auth, sync, stats, writeback, patch } = useSettingsData()
 const { update, check } = useUpdate()
-const { library, lookup, importWords, removeBook, retryLookup, retryMissing } = useLocal()
+const { library, lookup, catalog, importWords, removeBook, retryLookup, retryMissing, importBuiltinList } = useLocal()
 
 /** 设置分成几页，每页不用往下滑就能看全；打开时停在第一页，登录入口在那里 */
 const TABS = [
@@ -52,10 +52,12 @@ const tab = ref<string>(TABS[0].id)
           :settings="settings"
           :library="library"
           :lookup="lookup"
+          :catalog="catalog"
           :import-words="importWords"
           :remove-book="removeBook"
           :retry-lookup="retryLookup"
           :retry-missing="retryMissing"
+          :import-builtin-list="importBuiltinList"
           @patch="patch"
         />
       </div>

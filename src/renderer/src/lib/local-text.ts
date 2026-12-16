@@ -37,6 +37,9 @@ export function describeBook(b: LocalBookView): string {
   if (b.missing > 0) parts.push(`${b.missing} 没找到`)
   return parts.join(' · ')
 }
+/** 词书市场的分类，显示用的中文名；没对上的分类直接显示它自己的 id，不会显示成空白 */
+export const CATEGORY_LABELS: Record<string, string> = { exam: '考试', abroad: '留学' }
+export const categoryLabel = (id: string): string => CATEGORY_LABELS[id] ?? id
 /** Electron 的 invoke 出错时消息会带 “Error invoking remote method 'xxx': Error: ” 的前缀，给用户看时去掉 */
 export function errorText(e: unknown): string {
   const raw = e instanceof Error ? e.message : String(e)

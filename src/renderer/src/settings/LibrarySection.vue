@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Settings } from '../../../shared/settings'
-import type { ImportOutcome, LocalLibraryView, LookupStatus } from '../../../shared/state'
-import { describeBook, describeImport, describeLookup, errorText } from '../lib/local-text'
+import { builtinBookId } from '../../../shared/words'
+import type { BuiltinCatalogEntry, ImportOutcome, LocalLibraryView, LookupStatus } from '../../../shared/state'
+import { categoryLabel, describeBook, describeImport, describeLookup, errorText } from '../lib/local-text'
 const props = defineProps<{
   settings: Settings
   library: LocalLibraryView
   lookup: LookupStatus
+  catalog: BuiltinCatalogEntry[]
   importWords: (req: { text: string; name?: string; bookId?: string }) => Promise<ImportOutcome>
   removeBook: (id: string) => Promise<boolean>
   retryLookup: () => Promise<void>
   retryMissing: () => Promise<number>
+  importBuiltinList: (id: string) => Promise<ImportOutcome>
 }>()
 const emit = defineEmits<{ patch: [p: Partial<Settings>] }>()
 const text = ref('')
@@ -30,6 +33,28 @@ watch(appendable, (books) => {
 })
 const removingName = computed(() => props.library.books.find((b) => b.id === removing.value)?.name ?? '')
 const checked = (e: Event): boolean => (e.target as HTMLInputElement).checked
+// —— 词书市场 ——
+const category = ref('all')
+const categories = computed(() => ['all', ...new Set(props.catalog.map((c) => c.category))])
+const filteredCatalog = computed(() => (category.value === 'all' ? props.catalog : props.catalog.filter((c) => c.category === category.value)))
+const importedIds = computed(() => new Set(props.library.books.map((b) => b.id)))
+const isImported = (entryId: string): boolean => importedIds.value.has(builtinBookId(entryId))
+const importingId = ref<string | null>(null)
+const marketMessage = ref('')
+const marketFailed = ref(false)
+async function importBuiltin(entryId: string): Promise<void> {
+  importingId.value = entryId
+  marketMessage.value = ''
+  marketFailed.value = false
+  try {
+    marketMessage.value = describeImport(await props.importBuiltinList(entryId))
+  } catch (e) {
+    marketFailed.value = true
+    marketMessage.value = errorText(e)
+  } finally {
+    importingId.value = null
+  }
+}
 async function doImport(): Promise<void> {
   busy.value = true
   message.value = ''
@@ -65,6 +90,27 @@ async function confirmRemove(): Promise<void> {
   </section>
   <section class="section">
     <h2>本地词书</h2>
+    <details class="fold" :open="open">
+      <summary>词书市场（一键导入，{{ catalog.length }} 本）</summary>
+      <p v-if="library.books.length === 0" class="muted">免费的常见考试词表，点“导入”就有一整本；内容只有单词本身，释义例句照样走在线查词。</p>
+      <div class="chips">
+        <button v-for="c in categories" :key="c" class="chip-btn" :class="{ on: category === c }" @click="category = c">
+          {{ c === 'all' ? '全部' : categoryLabel(c) }}
+        </button>
+      </div>
+      <div class="market">
+        <div v-for="entry in filteredCatalog" :key="entry.id" class="market-row">
+          <span class="market-text">
+            {{ entry.name }}<small>{{ entry.count }} 词 · {{ entry.desc }}</small>
+          </span>
+          <button v-if="isImported(entry.id)" disabled>已导入</button>
+          <button v-else :disabled="importingId === entry.id" @click="importBuiltin(entry.id)">
+            {{ importingId === entry.id ? '导入中…' : '导入' }}
+          </button>
+        </div>
+      </div>
+      <p v-if="marketMessage" class="note" :class="{ error: marketFailed }">{{ marketMessage }}</p>
+    </details>
     <div v-if="library.books.length > 0" class="books">
       <div v-for="b in library.books" :key="b.id" class="field book">
         <label>
@@ -81,8 +127,8 @@ async function confirmRemove(): Promise<void> {
         <button @click="removing = null">取消</button>
       </div>
     </div>
-    <details class="fold" :open="open">
-      <summary>导入单词</summary>
+    <details class="fold">
+      <summary>自己导入单词</summary>
       <p v-if="library.books.length === 0" class="muted">还没有词书：粘贴英文单词导入就能开始学，一行一个词，或用逗号隔开；带编号、释义的单词本也能直接粘贴，只取英文词。</p>
       <textarea v-model="text" rows="2" placeholder="resilient&#10;look up&#10;ice-cream" spellcheck="false" />
       <div class="import-row">

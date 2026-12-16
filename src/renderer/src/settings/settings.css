@@ -103,3 +103,12 @@ button.link:hover:not(:disabled) { background: none; text-decoration: underline;
 .import-row { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; }
 .import-row input[type='text'] { flex: 1; width: auto; min-width: 0; }
 input[type='text'] { box-sizing: border-box; width: 200px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--fg); font: inherit; }
+/* 词书市场：分类筛选用的小圆角按钮，和列表本身都限高滚动，不然加几本就把整页撑爆 */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0; }
+.chip-btn { padding: 2px 10px; border-radius: 999px; font-size: 12.5px; }
+.chip-btn.on { background: var(--accent); border-color: transparent; color: #fff; }
+.market { max-height: 60px; overflow-y: auto; }
+.market-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px solid var(--line); }
+.market-row:first-child { border-top: 0; }
+.market-text { display: flex; flex-direction: column; min-width: 0; }
+.market-row button { flex: none; }
