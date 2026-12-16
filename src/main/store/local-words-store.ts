@@ -47,7 +47,7 @@ export class LocalWordsStore extends WordsStore {
     return book.dictionaryId === 'builtin' ? 'builtin' : 'mine'
   }
   hasBook(id: string): boolean {
-    return id in this.snapshot().books
+    return Object.hasOwn(this.snapshot().books, id)
   }
   currentId(): string | null {
     return this.snapshot().current
@@ -72,7 +72,7 @@ export class LocalWordsStore extends WordsStore {
   /** 删掉一本词书。正在用的那本被删了，当前书清空 */
   removeBook(id: string): boolean {
     const data = this.snapshot()
-    if (!data.books[id]) return false
+    if (!Object.hasOwn(data.books, id)) return false
     delete data.books[id]
     if (data.current === id) data.current = null
     this.touch(true)
@@ -81,7 +81,7 @@ export class LocalWordsStore extends WordsStore {
   /** 选当前用的词书；id 为 null 或不存在就是不选 */
   setCurrent(id: string | null): void {
     const data = this.snapshot()
-    const next = id && data.books[id] ? id : null
+    const next = id && Object.hasOwn(data.books, id) ? id : null
     if (data.current === next) return
     data.current = next
     this.touch(true)

@@ -125,3 +125,18 @@ describe('LocalWordsStore：本地词书', () => {
     expect(shanbay.book?.id).toBe('sb')
   })
 })
+describe('LocalWordsStore：原型链上的名字不是词书', () => {
+  it('hasBook / removeBook / setCurrent 对 __proto__、constructor、toString 都当不存在', () => {
+    const { store } = make()
+    store.addWords(MINE, ['a'])
+    store.setCurrent(MINE.id)
+    for (const id of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+      expect(store.hasBook(id), id).toBe(false)
+      expect(store.removeBook(id), id).toBe(false)
+      store.setCurrent(id)
+      expect(store.currentId(), id).toBeNull()
+      store.setCurrent(MINE.id)
+    }
+    expect(store.hasBook(MINE.id)).toBe(true)
+  })
+})
