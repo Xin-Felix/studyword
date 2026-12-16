@@ -44,6 +44,17 @@ const RATINGS: { key: Rating; label: string }[] = [
         <button v-if="total > 1" class="link" data-nodrag @click="$emit('cycle')">换一句 {{ state.exampleIndex + 1 }}/{{ total }}</button>
       </p>
     </div>
+    <p v-if="word.synonyms?.length" class="extra">
+      <b>近义</b>
+      <span v-for="(s, i) in word.synonyms" :key="i">{{ i > 0 ? '；' : '' }}{{ s.pos }} {{ s.words.join('、') }}<template v-if="s.cn">（{{ s.cn }}）</template></span>
+    </p>
+    <p v-if="word.forms?.length" class="extra">
+      <b>词形</b>
+      <span v-for="(f, i) in word.forms" :key="i">{{ i > 0 ? '、' : '' }}{{ f.word }}<template v-if="f.pos">（{{ f.pos }}）</template></span>
+    </p>
+    <p v-if="word.etymology" class="extra">
+      <b>词源</b>{{ word.etymology }}
+    </p>
     <p v-if="word.freq" class="freq">{{ freqText(word.freq) }}</p>
     <p v-if="state.notice" class="notice">⚠ {{ state.notice }}<button class="link" data-nodrag @click="$emit('login')">去登录</button></p>
     <p v-if="state.update" class="update"><span class="update-dot" />有新版本 v{{ state.update }}<button class="link" data-nodrag @click="$emit('openUpdate')">下载</button></p>

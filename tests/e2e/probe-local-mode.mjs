@@ -22,6 +22,10 @@ try {
   ok(s1.word.id.startsWith('local:') && s1.word.lookup === 'ok', '词是本地词库里的（local: 开头，已查到）')
   ok(s1.word.ipaUs === 'ˈfeɪk' && s1.word.audioUs.startsWith(`${fake.url}/dictvoice?audio=`), '音标和发音地址写进了词里')
   ok(s1.word.examples?.length === 1 && s1.word.examples[0].en.includes('<vocab>'), '例句带上了，目标词被标出来')
+  ok(
+    s1.word.synonyms?.[0]?.words?.[0] === `${s1.word.word}-syno` && s1.word.forms?.[0]?.word === `${s1.word.word}ish` && s1.word.etymology === `${s1.word.word} 的自编词源说明`,
+    '近义词、词形变化、词源也跟着查词一起写进了词里（真实链路，不是单测直接调 parseYoudao）'
+  )
   // 真实环境下（不是这里测的假服务）有道的发音地址是 https://dict.youdao.com/dictvoice?...，
   // 内容安全策略必须放行这个域名，点发音才会有声音（曾经漏掉，CSP 只认了扇贝的 *.baydn.com，点了没反应也不报错）
   const cspViolations = await float.evaluate(async () => {

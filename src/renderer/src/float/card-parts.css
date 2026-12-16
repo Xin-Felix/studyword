@@ -19,6 +19,9 @@
 .en mark { background: none; color: var(--hit); font-weight: 650; }
 .cn { margin-top: 2px; color: var(--muted); font-size: 13px; }
 .src { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+/* 近义词、词形变化、词源：有道给了才会出现，跟着往下铺，不单独占一块地方 */
+.extra { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.extra b { margin-right: 4px; color: var(--fg); font-weight: 600; }
 .freq { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 
 .actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }

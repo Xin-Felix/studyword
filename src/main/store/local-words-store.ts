@@ -1,4 +1,4 @@
-import { localWordId, type BookInfo, type Example, type Sense, type Word } from '../../shared/words'
+import { localWordId, type BookInfo, type Example, type Sense, type Synonym, type Word, type WordForm } from '../../shared/words'
 import { WordsStore } from './words-store'
 /** 一本本地词书的概览，设置页用 */
 export interface LocalBookSummary {
@@ -22,6 +22,9 @@ export interface LookupData {
   audioUk: string
   senses: Sense[]
   examples: Example[]
+  synonyms?: Synonym[]
+  forms?: WordForm[]
+  etymology?: string
 }
 /**
  * 本地词库：和扇贝的词库用同一种文件格式，但是单独一个文件、单独一个实例，

@@ -131,7 +131,10 @@ export async function startFakeYoudao(port = 0) {
   const entry = (w) => ({
     input: w,
     ec: { exam_type: ['自编'], word: [{ usphone: 'ˈfeɪk', ukphone: 'ˈfeɪk', usspeech: `${encodeURIComponent(w)}&type=2`, ukspeech: `${encodeURIComponent(w)}&type=1`, trs: [{ tr: [{ l: { i: [`n. ${w} 的自编释义`] } }] }] }] },
-    blng_sents_part: { 'sentence-pair': [{ sentence: `An invented sentence with ${w} in it.`, 'sentence-translation': `一句带有 ${w} 的自编例句。`, 'sentence-speech': `invented&le=eng` }] }
+    blng_sents_part: { 'sentence-pair': [{ sentence: `An invented sentence with ${w} in it.`, 'sentence-translation': `一句带有 ${w} 的自编例句。`, 'sentence-speech': `invented&le=eng` }] },
+    syno: { synos: [{ syno: { pos: 'n.', ws: [{ w: `${w}-syno` }], tran: `${w} 的自编近义释义` } }] },
+    rel_word: { rels: [{ rel: { pos: 'adj.', words: [{ word: `${w}ish`, tran: `${w} 的自编词形释义` }] } }] },
+    etym: { etyms: { zh: [{ value: `${w} 的自编词源说明` }] } }
   })
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x')

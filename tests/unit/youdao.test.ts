@@ -123,6 +123,114 @@ describe('parseYoudao：读出释义、音标、发音、例句', () => {
     expect(new URL(r.data.audioUs).pathname).toBe('/dictvoice')
   })
 })
+describe('parseYoudao：近义词、词形变化、词源——有道给了才有，不是每个词都有', () => {
+  it('近义词：按词性分组，每组的词和共同释义；组数和每组的词数超过上限都截断', () => {
+    const e = entry({
+      syno: {
+        synos: [
+          { syno: { pos: 'n.', ws: [{ w: 'a1' }, { w: 'a2' }, { w: 'a3' }, { w: 'a4' }, { w: 'a5' }, { w: 'a6' }, { w: 'a7' }], tran: '自编近义一' } },
+          { syno: { pos: 'vt.', ws: [{ w: 'b1' }], tran: '自编近义二' } },
+          { syno: { pos: 'adj.', ws: [{ w: 'c1' }], tran: '自编近义三' } },
+          { syno: { pos: 'adv.', ws: [{ w: 'd1' }], tran: '自编近义四' } },
+          { syno: { pos: 'extra', ws: [{ w: 'e1' }], tran: '第五组，应该被截掉' } }
+        ]
+      }
+    })
+    const r = parseYoudao(e, 'sample')
+    if (r.kind !== 'ok') throw new Error('应该查到')
+    expect(r.data.synonyms).toHaveLength(4)
+    expect(r.data.synonyms?.[0]).toEqual({ pos: 'n.', words: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'], cn: '自编近义一' })
+    expect(r.data.synonyms?.map((s) => s.pos)).toEqual(['n.', 'vt.', 'adj.', 'adv.'])
+  })
+  it('没有 syno 字段，或者这组一个词都读不出来：不会出现空的分组', () => {
+    const r1 = parseYoudao(entry(), 'sample')
+    if (r1.kind !== 'ok') throw new Error('应该查到')
+    expect(r1.data.synonyms).toBeUndefined()
+    const r2 = parseYoudao(entry({ syno: { synos: [{ syno: { pos: 'n.', ws: [], tran: '一个词都没有' } }] } }), 'sample')
+    if (r2.kind !== 'ok') throw new Error('应该查到')
+    expect(r2.data.synonyms).toBeUndefined()
+  })
+  it('词形变化：按词性分组摊平成一条一条；总数超过上限截断', () => {
+    const e = entry({
+      rel_word: {
+        rels: [
+          { rel: { pos: 'adj.', words: [{ word: 'sampled', tran: '自编词形一' }] } },
+          { rel: { pos: 'n.', words: [{ word: 'sampler', tran: '自编词形二' }, { word: 'sampling', tran: '自编词形三' }] } }
+        ]
+      }
+    })
+    const r = parseYoudao(e, 'sample')
+    if (r.kind !== 'ok') throw new Error('应该查到')
+    expect(r.data.forms).toEqual([
+      { pos: 'adj.', word: 'sampled', cn: '自编词形一' },
+      { pos: 'n.', word: 'sampler', cn: '自编词形二' },
+      { pos: 'n.', word: 'sampling', cn: '自编词形三' }
+    ])
+    const many = entry({ rel_word: { rels: [{ rel: { pos: 'n.', words: Array.from({ length: 10 }, (_, i) => ({ word: `f${i}`, tran: '' })) } }] } })
+    const r2 = parseYoudao(many, 'sample')
+    if (r2.kind !== 'ok') throw new Error('应该查到')
+    expect(r2.data.forms).toHaveLength(6)
+  })
+  it('词源：读一段话；超过上限截断并带省略号；没有就不出现', () => {
+    const e = entry({ etym: { etyms: { zh: [{ value: '自编的词源说明。' }] } } })
+    const r = parseYoudao(e, 'sample')
+    if (r.kind !== 'ok') throw new Error('应该查到')
+    expect(r.data.etymology).toBe('自编的词源说明。')
+    const long = parseYoudao(entry({ etym: { etyms: { zh: [{ value: 'x'.repeat(300) }] } } }), 'sample')
+    if (long.kind !== 'ok') throw new Error('应该查到')
+    expect(long.data.etymology).toHaveLength(221)
+    expect(long.data.etymology?.endsWith('…')).toBe(true)
+    const none = parseYoudao(entry(), 'sample')
+    if (none.kind !== 'ok') throw new Error('应该查到')
+    expect(none.data.etymology).toBeUndefined()
+  })
+  it('syno/rel_word/etym 字段类型乱了：不抛错，读不出来就是没有这几项', () => {
+    const e = entry({ syno: 'oops', rel_word: { rels: 'oops' }, etym: { etyms: 'oops' } })
+    const r = parseYoudao(e, 'sample')
+    if (r.kind !== 'ok') throw new Error('应该查到')
+    expect(r.data.synonyms).toBeUndefined()
+    expect(r.data.forms).toBeUndefined()
+    expect(r.data.etymology).toBeUndefined()
+  })
+})
+describe('parseYoudao：例句不够 5 句时，从柯林斯词典里补', () => {
+  const collinsOf = (sents: Array<{ eng_sent: string; chn_sent: string }>) => ({
+    collins_entries: [{ entries: { entry: [{ tran_entry: [{ exam_sents: { sent: sents } }] }] } }]
+  })
+  it('主来源已经够 5 句：不会再去读柯林斯', () => {
+    const pairs = Array.from({ length: 5 }, (_, i) => ({ sentence: `Short sample number ${i}.`, 'sentence-translation': `第 ${i} 句` }))
+    const e = entry({
+      blng_sents_part: { 'sentence-pair': pairs },
+      collins: collinsOf([{ eng_sent: 'A collins sample sentence.', chn_sent: '柯林斯例句，不该出现' }])
+    })
+    const r = parseYoudao(e, 'sample')
+    if (r.kind !== 'ok') throw new Error('应该查到')
+    expect(r.data.examples).toHaveLength(5)
+    expect(r.data.examples.some((x) => x.cn.includes('柯林斯'))).toBe(false)
+  })
+  it('主来源不够：从柯林斯补到 5 句为止；补的没有朗读地址；和主来源重复的会去重；一样过滤太长、没译文的', () => {
+    const e = entry({
+      blng_sents_part: { 'sentence-pair': [{ sentence: 'This is a sample sentence for testing.', 'sentence-translation': '这是一个自编的测试句子。' }] },
+      collins: collinsOf([
+        { eng_sent: 'This is a sample sentence for testing.', chn_sent: '和主来源重复，应该被去重' },
+        { eng_sent: 'A collins sample sentence here.', chn_sent: '柯林斯例句一' },
+        { eng_sent: Array.from({ length: 30 }, () => 'word').join(' '), chn_sent: '太长了' },
+        { eng_sent: 'No translation sample.', chn_sent: '' }
+      ])
+    })
+    const r = parseYoudao(e, 'sample')
+    if (r.kind !== 'ok') throw new Error('应该查到')
+    expect(r.data.examples.map((x) => x.cn)).toEqual(['这是一个自编的测试句子。', '柯林斯例句一'])
+    expect(r.data.examples[1].audioUs).toBeUndefined()
+    expect(r.data.examples[1].en).toContain('<vocab>sample</vocab>')
+  })
+  it('collins 结构缺字段、类型乱了：不抛错，读不出来就是没有补充例句', () => {
+    const e = entry({ blng_sents_part: { 'sentence-pair': [] }, collins: 'oops' })
+    const r = parseYoudao(e, 'sample')
+    if (r.kind !== 'ok') throw new Error('应该查到')
+    expect(r.data.examples).toEqual([])
+  })
+})
 describe('parseSense / cleanText / highlight', () => {
   it('词性前缀：单个、用 & 或 / 连起来的；没有前缀就整行是释义', () => {
     expect(parseSense('adj. 形容词释义')).toEqual({ pos: 'adj.', cn: '形容词释义', en: '' })

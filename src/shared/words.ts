@@ -15,6 +15,21 @@ export interface Example {
   audioUk?: string
 }
 
+/** 近义词，按词性分组；本地词库在线查词时有道给了才有 */
+export interface Synonym {
+  pos: string
+  words: string[]
+  /** 这组近义词共同的释义，如“遗弃；放弃” */
+  cn: string
+}
+
+/** 词形变化（派生词），如 abandon 的形容词 abandoned；本地词库在线查词时有道给了才有 */
+export interface WordForm {
+  pos: string
+  word: string
+  cn: string
+}
+
 export interface Freq {
   count: number
   /** 统计年份区间，如 "86-26" */
@@ -39,6 +54,10 @@ export interface Word {
   unit: string
   examples?: Example[]
   freq?: Freq
+  /** 近义词、词形变化、词源：本地词库在线查词时，有道的返回里有才会有；扇贝词库的词没有这几个字段 */
+  synonyms?: Synonym[]
+  forms?: WordForm[]
+  etymology?: string
   /** 例句和词频补全完成的时间戳 */
   extrasAt?: number
   /**
