@@ -48,3 +48,26 @@ describe('托盘菜单：有新版本', () => {
     expect(labels().filter((l) => l.includes('重新登录') || l.includes('新版本'))).toHaveLength(2)
   })
 })
+describe('托盘菜单：本地词库模式', () => {
+  const item = (label: string) => captured.template.find((i) => i.label === label)
+  it('没登录扇贝、也不是本地模式：“下一个单词”“同步词库”都是灰的', () => {
+    new AppTray('x.png', actions()).update(info({ auth: 'none' }))
+    expect(item('下一个单词')?.enabled).toBe(false)
+    expect(item('同步词库')?.enabled).toBe(false)
+  })
+  it('本地词库模式、没登录扇贝：“下一个单词”能点，“同步词库”还是灰的（本地词库没有同步）', () => {
+    new AppTray('x.png', actions()).update(info({ auth: 'none', local: true }))
+    expect(item('下一个单词')?.enabled).toBe(true)
+    expect(item('同步词库')?.enabled).toBe(false)
+  })
+  it('本地词库模式、但扇贝账号其实是登录状态：“同步词库”照样是灰的，本地词库优先', () => {
+    new AppTray('x.png', actions()).update(info({ auth: 'ok', local: true }))
+    expect(item('下一个单词')?.enabled).toBe(true)
+    expect(item('同步词库')?.enabled).toBe(false)
+  })
+  it('普通扇贝模式、已登录：都能点，和一直以来的行为一样', () => {
+    new AppTray('x.png', actions()).update(info({ auth: 'ok' }))
+    expect(item('下一个单词')?.enabled).toBe(true)
+    expect(item('同步词库')?.enabled).toBe(true)
+  })
+})
