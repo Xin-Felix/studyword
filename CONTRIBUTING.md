@@ -44,7 +44,7 @@ npm run dist         # 打 dmg 到 dist/（Apple 芯片）
 
 ## 测试
 
-- `npm test`：单元测试，不联网，270 多个用例。覆盖解码器、接口客户端、字段映射、同步、写回扇贝的快照和失败处理、请求量、轮播控制器、复习调度、存储、登录、浮窗外观、检查更新、打包脚本等。
+- `npm test`：单元测试，不联网，300 多个用例。覆盖解码器、接口客户端、字段映射、同步、写回扇贝的快照和失败处理、请求量、轮播控制器、复习调度、存储、登录、浮窗外观、检查更新、打包脚本等。
 - `npm run smoke`：连真实扇贝接口的只读冒烟测试，需要环境变量 `SHANBAY_AUTH_TOKEN`。
 - `tests/e2e/`：端到端检查，用真实的 Electron 应用，说明见 [tests/e2e/README.md](tests/e2e/README.md)。仅限 macOS。
 
@@ -113,7 +113,7 @@ tests/          unit（单元）、live（真实接口，只读）、e2e（端�
 - **学过的词，不是整本书**：`learning_items` 接口返回的是用户在这本书里学过的词，`total` 是学过的数量。
 - **今日列表包含还没学的新词**：`today_learning_items` 的 `NEW` 类型是今天排给用户的新词，它们不在 `learning_items` 里（熟悉度记为 0），所以本机词库 = 学过的词 + 今日新词，默认词池也包含它们。
 - **HTTP 412**：扇贝在准备某本书或某天的数据时返回 412，需要先请求一次 `learning/statuses` 唤醒，再每 500 毫秒重试，和网页端一致。唤醒请求必须在同一个限流槽里直接发出，不能再排进队列（会死锁）。
-- **检查更新只检查，不下载不安装**：向 GitHub 的 `releases/latest` 发一个不带账号信息的 GET（走 Electron 的网络层，和系统代理一致）。接口返回的内容当作不可信输入：版本号要能解析，发布页地址必须在本项目仓库的 `releases/` 下，否则换成固定的兜底地址。设置页只能按名字（`LINK_URLS` 里的键）打开预设链接，网址只在主进程里查表，页面没法让应用打开任意地址。要改仓库地址或制作人信息，改 `src/shared/about.ts`。
+- **检查更新只检查，不下载不安装**：向 GitHub 的 `releases/latest` 发一个不带账号信息的 GET（走 Electron 的网络层，和系统代理一致）。接口返回的内容当作不可信输入：版本号要能解析，发布页地址必须在本项目仓库的 `releases/` 下，否则换成固定的兜底地址。“下载安装包”按钮只是让系统浏览器打开安装包的地址：文件名按系统和版本号推出来（`src/main/update/release.ts` 的 `installerName`，有单元测试对着 `electron-builder.yml`，改了产物命名要一起改），发布里文件的地址必须正好是 `releases/download/<tag>/<文件名>`，页面只拿到文件名和大小，地址只在主进程里。设置页只能按名字（`LINK_URLS` 里的键）打开预设链接，网址只在主进程里查表，页面没法让应用打开任意地址。要改仓库地址或制作人信息，改 `src/shared/about.ts`。
 - **只读渲染进程**：渲染进程只能通过 `src/preload` 暴露的白名单接口和主进程通信，主进程每个处理函数都校验来源窗口和参数。
 - **浮窗大小是 CSS `transform: scale`**：渲染端把卡片按 `--scale` 缩放（布局尺寸不变），主进程按同一个比例换算窗口宽高（`FloatWindow.setScale`，窗口朝屏幕中间长，见 `geometry.ts` 的 `rescaledBounds`），渲染端上报的是缩放后的视觉高度（`getBoundingClientRect`）。`html, body` 必须和窗口一样高（`appearance.css`），否则 body 的 `overflow: hidden` 会按没缩放的布局高度，把放大的部分裁掉。透明度和颜色只改卡片上的 CSS 变量，换算在 `src/shared/appearance.ts`（纯函数，有单元测试）。
 - **设置页是标签页**：`SettingsApp.vue` 里五个面板用 `v-show` 切换（切走再切回来，没写完的 token、没点完的确认面板都还在），标签栏是 `TabBar.vue`，键盘操作在 `lib/tabs.ts`。页面高度用 `height: 100vh`，不能写 `100%`：Vue 的挂载点 `#app` 没有高度，百分比会退化成自动高度，窗口变小时内容区就不会自己滚动。新增设置项请放进合适的一页，每一页在默认窗口下都不要超过一屏，`tests/e2e/probe-settings-tabs.mjs` 会检查。
