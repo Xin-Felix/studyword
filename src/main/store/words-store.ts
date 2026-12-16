@@ -130,4 +130,13 @@ export class WordsStore {
     this.file.save(this.data)
     this.file.flush()
   }
+  /** 给子类（本地词库）用：内部数据 */
+  protected snapshot(): WordsFile {
+    return this.data
+  }
+  /** 给子类用：改了数据之后失效缓存并保存。resetCache 为 true 表示词的集合有变化 */
+  protected touch(resetCache = false): void {
+    if (resetCache) this.cache = null
+    this.file.save(this.data)
+  }
 }
