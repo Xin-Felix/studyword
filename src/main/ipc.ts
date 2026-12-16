@@ -2,7 +2,9 @@ import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { CH, RATINGS, SYNC_KINDS, type LoginResult, type SyncKind } from '../shared/ipc'
 import type { Rating } from '../shared/progress'
 import type { Settings } from '../shared/settings'
-import type { AuthStatus, FloatState, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from '../shared/state'
+import type { AuthStatus, FloatState, ImportOutcome, LocalLibraryView, LookupStatus, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from '../shared/state'
+import { LibraryError } from './local/library'
+import type { LocalOps } from './local/local-ops'
 import type { FloatWindow } from './windows/float-window'
 import type { SettingsWindow } from './windows/settings-window'
 import type { Services } from './services'
@@ -25,6 +27,9 @@ export interface IpcContext {
   updates: UpdateService
   /** 用系统浏览器打开网址（调用前已在这里查表校验过） */
   openExternal(url: string): Promise<void>
+  /** 本地词库的操作和在线查词 */
+  local: LocalOps
+  lookupStatus(): LookupStatus
 }
 
 type AnyEvent = IpcMainEvent | IpcMainInvokeEvent
@@ -103,6 +108,20 @@ export function registerIpc(ctx: IpcContext): () => void {
     return ctx.openExternal(url)
   })
 
+  // —— 本地词库：词书列表、导入、删除、在线查词状态 ——
+  handle<LocalLibraryView>(CH.localGet, fromSettings, () => ctx.local.view())
+  handle<ImportOutcome>(CH.localImport, fromSettings, (req) => {
+    try {
+      return ctx.local.import(req)
+    } catch (e) {
+      // 参数不对的原因是写给用户看的；别的意外错误不把内部细节透出去
+      throw e instanceof LibraryError ? e : new Error('导入失败')
+    }
+  })
+  handle<boolean>(CH.localRemove, fromSettings, (id) => ctx.local.remove(id))
+  handle<number>(CH.localRetryMissing, fromSettings, () => ctx.local.retryMissing())
+  handle<LookupStatus>(CH.lookupGet, fromSettings, () => ctx.lookupStatus())
+  handle<void>(CH.lookupRetry, fromSettings, () => ctx.local.retryLookup())
   return () => {
     for (const ch of channels) {
       ipcMain.removeAllListeners(ch)

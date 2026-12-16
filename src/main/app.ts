@@ -7,6 +7,8 @@ import type { Cipher } from './auth/token-store'
 import { watchIdle, watchMedia } from './learning/environment'
 import { buildPool } from './learning/pool'
 import { registerIpc } from './ipc'
+import { LocalLibrary } from './local/library'
+import { LocalOps } from './local/local-ops'
 import { computeLocalOverlay, computeNotice, computeOverlay } from './overlay'
 import { createServices } from './services'
 import { createUpdateService, openExternal } from './update/wire'
@@ -231,9 +233,21 @@ export async function boot(): Promise<AppHandle> {
   const resetPosition = (): void => void settings.update({ position: float.resetPosition() })
   const toggleVisible = (): void => void settings.update({ visible: !settings.get().visible })
 
+  // 词书变了：推给设置页，浮窗的提示也要跟着重算（比如刚导入了第一批词）
+  const local = new LocalOps({
+    library: new LocalLibrary(localWords),
+    words: localWords,
+    lookup,
+    settings,
+    onChange: () => {
+      settingsWin.send(CH.localChanged, local.view())
+      // 没有词可显示时，浮窗上的提示要跟着词书变（有词显示时 updateOverlay 什么也不改，不会打断正在看的词）
+      if (isLocal()) updateOverlay()
+    }
+  })
   const disposeIpc = registerIpc({
     services, float: () => float, settingsWin, openSettings: () => settingsWin.open(), openUpdate,
-    updates, openExternal,
+    updates, openExternal, local, lookupStatus: () => lookup.status(),
     loginWithWindow, loginWithToken, logout, startSync, resetPosition, stats
   })
 

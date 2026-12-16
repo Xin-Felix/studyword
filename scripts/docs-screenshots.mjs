@@ -56,7 +56,9 @@ const demo = (settings = {}) => ({
   sync: { phase: 'idle', done: 0, total: 0, lastBookSync: NOW - 55 * MIN, lastTodaySync: NOW - 5 * MIN, extrasDone: 0, extrasTotal: 0 },
   stats: { today: { shown: 48, known: 31, vague: 9, unknown: 8 }, boxes: [5, 8, 12, 17, 14, 9], totalWords: 320, poolSize: 96 },
   writeback: { pending: 0, todayWords: 0, lastAt: 0 },
-  update: { state: 'latest', current: VERSION, latest: VERSION, publishedAt: NOW - 2 * DAY, checkedAt: NOW - 3 * MIN }
+  update: { state: 'latest', current: VERSION, latest: VERSION, publishedAt: NOW - 2 * DAY, checkedAt: NOW - 3 * MIN },
+  library: { books: [] },
+  lookup: { state: 'off', ready: 0, missing: 0, pending: 0 }
 })
 
 // 在页面里运行：用桩代替预加载脚本提供的 window.api，并固定 Date.now
@@ -75,7 +77,9 @@ function installStub(d) {
       getAuth: async () => d.auth, onAuth: off, loginWithWindow: async () => d.auth, loginWithToken: async () => d.auth, logout: async () => d.auth,
       getSync: async () => d.sync, onSync: off, startSync: async () => {}, getStats: async () => d.stats,
       getWriteback: async () => d.writeback, onWriteback: off, flushWriteback: async () => {},
-      getUpdate: async () => d.update, checkUpdate: async () => d.update, onUpdate: off, openLink: async () => {}
+      getUpdate: async () => d.update, checkUpdate: async () => d.update, onUpdate: off, openLink: async () => {},
+      getLocal: async () => d.library, onLocal: off, importWords: async () => ({ bookId: 'local-mine-1', name: '我的词库', added: 0, rejected: 0, duplicates: 0 }),
+      removeBook: async () => true, getLookup: async () => d.lookup, onLookup: off, retryLookup: async () => {}, retryMissing: async () => 0
     }
   }
 }
