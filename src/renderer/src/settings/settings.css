@@ -95,8 +95,13 @@ button.link:hover:not(:disabled) { background: none; text-decoration: underline;
 .status-row .status { margin: 0; }
 .tab-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--bad); vertical-align: 2px; }
 /* 本地词库：词书列表里每一行是“单选 + 名字和概览”和一个删除按钮；词书多了在列表里滚动，不撑破整页 */
-/* 一行多一点就露个头，提示还能往下滚；词书一多也不会把这一页撑高 */
-.books { max-height: 64px; overflow-y: auto; }
+/* 高度卡在整行的高度上（不露半行，露半行会看着像盖住了一样）；底部一条淡出提示还能往下滚；词书一多也不会把这一页撑高 */
+.books {
+  max-height: 56px;
+  overflow-y: auto;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
+}
 .field.book > label { display: flex; align-items: flex-start; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
 .field.book > label input { flex: none; margin: 4px 0 0; }
 .book-text { display: flex; flex-direction: column; min-width: 0; }
@@ -107,7 +112,13 @@ input[type='text'] { box-sizing: border-box; width: 200px; padding: 6px 8px; bor
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0; }
 .chip-btn { padding: 2px 10px; border-radius: 999px; font-size: 12.5px; }
 .chip-btn.on { background: var(--accent); border-color: transparent; color: #fff; }
-.market { max-height: 60px; overflow-y: auto; }
+/* 高度卡在整行的高度上，不露半行；底部淡出提示还能往下滚（6 本比现在能看到的要多） */
+.market {
+  max-height: 48px;
+  overflow-y: auto;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
+}
 .market-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px solid var(--line); }
 .market-row:first-child { border-top: 0; }
 .market-text { display: flex; flex-direction: column; min-width: 0; }
