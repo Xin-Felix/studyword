@@ -65,7 +65,6 @@ async function confirmRemove(): Promise<void> {
   </section>
   <section class="section">
     <h2>本地词书</h2>
-    <p v-if="library.books.length === 0" class="muted">还没有词书。在下面粘贴一些英文单词，导入后就能开始学。</p>
     <div v-if="library.books.length > 0" class="books">
       <div v-for="b in library.books" :key="b.id" class="field book">
         <label>
@@ -84,8 +83,8 @@ async function confirmRemove(): Promise<void> {
     </div>
     <details class="fold" :open="open">
       <summary>导入单词</summary>
-      <p class="muted">一行一个词，或用逗号隔开；带编号、释义的单词本也能直接粘贴，只取英文词。</p>
-      <textarea v-model="text" rows="3" placeholder="resilient&#10;look up&#10;ice-cream" spellcheck="false" />
+      <p v-if="library.books.length === 0" class="muted">还没有词书：粘贴英文单词导入就能开始学，一行一个词，或用逗号隔开；带编号、释义的单词本也能直接粘贴，只取英文词。</p>
+      <textarea v-model="text" rows="2" placeholder="resilient&#10;look up&#10;ice-cream" spellcheck="false" />
       <div class="import-row">
         <select v-if="appendable.length > 0" v-model="target" aria-label="放进哪本词书">
           <option value="new">新词书</option>
@@ -100,7 +99,7 @@ async function confirmRemove(): Promise<void> {
   <section class="section">
     <h2>在线查词</h2>
     <label class="field">
-      <span>用有道词典在线查释义和例句<small>走有道词典网页端的接口（非官方），会把单词发给有道，查到的内容存在本机。只在“本地词库”下才会联网</small></span>
+      <span>用有道词典在线查释义和例句<small>用有道词典网页端的接口（非官方），会把单词发给有道，结果存在本机。只在本地词库下联网</small></span>
       <input type="checkbox" :checked="settings.onlineLookup" @change="emit('patch', { onlineLookup: checked($event) })" />
     </label>
     <p class="status" aria-live="polite"><span class="dot" :class="status.tone" />{{ status.text }}</p>

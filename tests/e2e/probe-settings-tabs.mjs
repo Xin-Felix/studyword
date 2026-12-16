@@ -7,7 +7,7 @@ const float = await pageOf(browser, 'float.html')
 if (!(await browser.pages()).some((p) => p.url().includes('settings.html'))) await float.evaluate(() => window.api.float.openSettings())
 const page = await pageOf(browser, 'settings.html')
 const ok = (c, m) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) process.exitCode = 1 }
-const LABELS = ['账号与同步', '学习', '外观', '行为', '统计', '关于']
+const LABELS = ['账号与同步', '词库', '学习', '外观', '行为', '统计', '关于']
 const view = () => page.evaluate(() => {
   const panels = document.querySelector('.panels')
   return {

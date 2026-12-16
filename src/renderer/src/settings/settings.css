@@ -95,7 +95,8 @@ button.link:hover:not(:disabled) { background: none; text-decoration: underline;
 .status-row .status { margin: 0; }
 .tab-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--bad); vertical-align: 2px; }
 /* 本地词库：词书列表里每一行是“单选 + 名字和概览”和一个删除按钮；词书多了在列表里滚动，不撑破整页 */
-.books { max-height: 132px; overflow-y: auto; }
+/* 一行多一点就露个头，提示还能往下滚；词书一多也不会把这一页撑高 */
+.books { max-height: 64px; overflow-y: auto; }
 .field.book > label { display: flex; align-items: flex-start; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
 .field.book > label input { flex: none; margin: 4px 0 0; }
 .book-text { display: flex; flex-direction: column; min-width: 0; }
