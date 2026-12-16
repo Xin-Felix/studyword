@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { computeNotice, computeOverlay } from '../../src/main/overlay'
-import type { SyncStatus } from '../../src/shared/state'
+import { computeLocalOverlay, computeNotice, computeOverlay } from '../../src/main/overlay'
+import type { LookupStatus, SyncStatus } from '../../src/shared/state'
 
 const sync = (p: Partial<SyncStatus> = {}): SyncStatus => ({
   phase: 'idle', done: 0, total: 0, lastBookSync: 0, lastTodaySync: 0, extrasDone: 0, extrasTotal: 0, ...p
@@ -36,5 +36,47 @@ describe('computeOverlay', () => {
     expect(computeOverlay({ state: 'ok' }, sync({ error: '网络错误' }), 0)).toEqual({ view: 'empty', message: '同步失败：网络错误' })
     expect(computeOverlay({ state: 'ok' }, sync({ lastBookSync: 1 }), 0)).toMatchObject({ view: 'empty', message: expect.stringContaining('还没有可显示的词') })
     expect(computeOverlay({ state: 'ok' }, sync(), 0)).toMatchObject({ view: 'syncing', message: '正在准备词库…' })
+  })
+})
+const lk = (p: Partial<LookupStatus> = {}): LookupStatus => ({ state: 'idle', ready: 0, missing: 0, pending: 0, ...p })
+describe('computeLocalOverlay：本地词库模式下的提示', () => {
+  it('没选词书、或词书是空的：提示去导入单词，带“打开设置”（empty 视图）', () => {
+    expect(computeLocalOverlay({ hasBook: false, lookup: lk(), online: true })).toMatchObject({ view: 'empty' })
+    expect(computeLocalOverlay({ hasBook: true, lookup: lk(), online: true })).toMatchObject({ view: 'empty' })
+    expect(computeLocalOverlay({ hasBook: false, lookup: lk(), online: true })!.message).toContain('导入')
+  })
+  it('有词查到了：不遮挡，哪怕还有很多没查、后台还在查、或者出错在退避', () => {
+    for (const state of ['idle', 'working', 'waiting', 'stopped'] as const) {
+      expect(computeLocalOverlay({ hasBook: true, lookup: lk({ state, ready: 1, pending: 99 }), online: true }), state).toBeNull()
+    }
+    expect(computeLocalOverlay({ hasBook: true, lookup: lk({ ready: 3 }), online: false })).toBeNull()
+  })
+  it('一个都没查到、正在查：显示进度（syncing 视图，没有按钮，不挡路）', () => {
+    const o = computeLocalOverlay({ hasBook: true, lookup: lk({ state: 'working', pending: 10 }), online: true })!
+    expect(o.view).toBe('syncing')
+    expect(o.message).toContain('正在查询')
+    expect(o.message).toContain('0/10')
+    const mid = computeLocalOverlay({ hasBook: true, lookup: lk({ state: 'working', pending: 7, missing: 3 }), online: true })!
+    expect(mid.message).toContain('3/10')
+  })
+  it('出错在等重试：说明原因和“稍后自动重试”', () => {
+    const o = computeLocalOverlay({ hasBook: true, lookup: lk({ state: 'waiting', pending: 5, error: '连不上有道词典' }), online: true })!
+    expect(o.view).toBe('syncing')
+    expect(o.message).toContain('连不上有道词典')
+    expect(o.message).toContain('自动重试')
+  })
+  it('接口格式变了停下了：empty 视图，显示原因，带“打开设置”', () => {
+    const o = computeLocalOverlay({ hasBook: true, lookup: lk({ state: 'stopped', pending: 5, error: '格式变了' }), online: true })!
+    expect(o).toEqual({ view: 'empty', message: '格式变了' })
+  })
+  it('在线查词关着、又没有已查到的词：提示去打开，不是一直转圈', () => {
+    const o = computeLocalOverlay({ hasBook: true, lookup: lk({ state: 'off', pending: 5 }), online: false })!
+    expect(o.view).toBe('empty')
+    expect(o.message).toContain('在线查词已关闭')
+  })
+  it('全都查过了、一个也没查到：提示换一些词', () => {
+    const o = computeLocalOverlay({ hasBook: true, lookup: lk({ missing: 4 }), online: true })!
+    expect(o.view).toBe('empty')
+    expect(o.message).toContain('都没有找到')
   })
 })

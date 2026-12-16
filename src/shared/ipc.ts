@@ -18,6 +18,7 @@ export const CH = {
   floatDragMove: 'float:drag-move',
   floatDragEnd: 'float:drag-end',
   floatOpenUpdate: 'float:open-update',
+  lookupChanged: 'lookup:changed',
   openSettings: 'app:open-settings',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',

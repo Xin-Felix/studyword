@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { app, powerMonitor, safeStorage, session } from 'electron'
+import { app, net, powerMonitor, safeStorage, session } from 'electron'
 import { CH, type LoginResult, type SyncKind } from '../shared/ipc'
 import type { AuthStatus, StatsView } from '../shared/state'
 import { captureTokenViaWindow, clearLoginSession } from './auth/login-window'
@@ -7,7 +7,7 @@ import type { Cipher } from './auth/token-store'
 import { watchIdle, watchMedia } from './learning/environment'
 import { buildPool } from './learning/pool'
 import { registerIpc } from './ipc'
-import { computeNotice, computeOverlay } from './overlay'
+import { computeLocalOverlay, computeNotice, computeOverlay } from './overlay'
 import { createServices } from './services'
 import { createUpdateService, openExternal } from './update/wire'
 import { installAppMenu } from './shell/menu'
@@ -57,19 +57,32 @@ export async function boot(): Promise<AppHandle> {
   const settingsWin = new SettingsWindow()
   let float!: FloatWindow
   let tray: AppTray | null = null
+  let lastSeq = -1
   const env = { media: false, mediaOwners: [] as string[] }
 
   const services = await createServices(
     {
       dataDir: app.getPath('userData'),
       cipher,
-      devToken: app.isPackaged ? null : process.env.STUDYWORD_DEV_TOKEN || null
+      devToken: app.isPackaged ? null : process.env.STUDYWORD_DEV_TOKEN || null,
+      local: {
+        // 走 Electron 的网络层，和系统代理设置一致
+        fetch: (url, init) => net.fetch(url, init),
+        userAgent: `StudyWord/${app.getVersion()} (+https://github.com/Xin-Felix/studyword)`,
+        // 开发和端到端测试时可以把有道换成本机的假服务；打包后不生效
+        lookupOrigin: !app.isPackaged ? process.env.STUDYWORD_LOOKUP_URL || undefined : undefined
+      }
     },
     {
       emitFloat: (s) => {
         float?.send(CH.floatState, s)
         float?.setExpanded(s.expanded)
         refreshTray()
+        // 真的换了词：本地词库里没看过的词少了，看看要不要再备几个
+        if (s.seq !== lastSeq) {
+          lastSeq = s.seq
+          if (isLocal()) lookup?.kick()
+        }
       },
       onPlay: (k) => float?.send(CH.floatPlay, k),
       onSync: (s) => {
@@ -82,10 +95,16 @@ export async function boot(): Promise<AppHandle> {
         updateOverlay()
         refreshTray()
       },
-      onWriteback: (s) => settingsWin.send(CH.writebackChanged, s)
+      onWriteback: (s) => settingsWin.send(CH.writebackChanged, s),
+      onLookup: (s) => {
+        settingsWin.send(CH.lookupChanged, s)
+        // 浮窗上的提示跟着查词进度走（一个都没查到时显示进度，查到第一个就让位给单词）
+        if (isLocal()) updateOverlay()
+      }
     }
   )
-  const { settings, words, progress, auth, sync, writeback, controller } = services
+  const { settings, words, progress, auth, sync, writeback, controller, localWords, lookup } = services
+  const isLocal = (): boolean => settings.get().source === 'local'
   const updates = createUpdateService({
     enabled: () => settings.get().autoCheckUpdate,
     onStatus: (s) => {
@@ -101,6 +120,14 @@ export async function boot(): Promise<AppHandle> {
   }
 
   const updateOverlay = (): void => {
+    if (isLocal()) {
+      // 本地词库：不看登录和同步，只看有没有查到的词
+      controller.setNotice(null)
+      controller.setOverlay(
+        computeLocalOverlay({ hasBook: localWords.book !== null, lookup: lookup.status(), online: settings.get().onlineLookup })
+      )
+      return
+    }
     const a = auth.getStatus()
     controller.setNotice(computeNotice(a, words.count()))
     controller.setOverlay(computeOverlay(a, sync.getStatus(), words.count()))
@@ -128,8 +155,9 @@ export async function boot(): Promise<AppHandle> {
       userPaused: reasons.includes('user'),
       stats: progress.statsFor(Date.now()),
       auth: auth.getStatus().state,
-      notice: computeNotice(auth.getStatus(), words.count()),
-      update: controller.getState().update
+      notice: isLocal() ? null : computeNotice(auth.getStatus(), words.count()),
+      update: controller.getState().update,
+      local: isLocal()
     })
   }
 
@@ -171,12 +199,22 @@ export async function boot(): Promise<AppHandle> {
     return status
   }
   const startSync = async (kind: SyncKind): Promise<void> => {
+    if (isLocal()) throw new Error('本地词库模式不需要同步扇贝')
     if (auth.getStatus().state !== 'ok') throw new Error('请先登录扇贝')
     if (kind === 'book') void sync.syncBook().then(() => sync.syncToday()).then(() => sync.fillExtras())
     else if (kind === 'today') void sync.syncToday().then(() => sync.fillExtras())
     else void sync.fillExtras()
   }
   const stats = (): StatsView => {
+    if (isLocal()) {
+      // 本地词库：整本书就是词池；只算查到了的（没查到的不会出现在浮窗里）
+      return {
+        today: progress.statsFor(Date.now()),
+        boxes: progress.boxCounts(),
+        totalWords: localWords.count(),
+        poolSize: localWords.readyCount()
+      }
+    }
     const pool = buildPool({
       kind: settings.get().pool,
       all: words.all(),
@@ -206,7 +244,16 @@ export async function boot(): Promise<AppHandle> {
     if (next.floatScale !== prev.floatScale) float.setScale(next.floatScale)
     if (next.openAtLogin !== prev.openAtLogin) applyLoginItem(next.openAtLogin)
     applyVisibility()
-    controller.refresh(next.pool !== prev.pool)
+    const sourceChanged = next.source !== prev.source
+    const bookChanged = next.localBookId !== prev.localBookId
+    if (bookChanged || sourceChanged) localWords.setCurrent(next.localBookId)
+    if (sourceChanged || bookChanged || next.onlineLookup !== prev.onlineLookup) {
+      updateOverlay()
+      if (isLocal()) lookup.kick()
+      // 从本地词库切回扇贝：已经登录就把词库和进度补一次同步
+      else if (sourceChanged && auth.getStatus().state === 'ok') void sync.startup().then(() => writeback.flush())
+    }
+    controller.refresh(next.pool !== prev.pool || sourceChanged || bookChanged)
     if (next.writeBack !== prev.writeBack) {
       if (next.writeBack) writeback.notify()
       else writeback.reset()
@@ -251,18 +298,22 @@ export async function boot(): Promise<AppHandle> {
 
   const ticker = setInterval(() => controller.tick(), 1000)
   const daily = setInterval(() => {
+    if (isLocal()) return
     if (auth.getStatus().state === 'ok') void sync.refreshIfStale()
     if (auth.getStatus().state === 'ok') void writeback.flush()
   }, THIRTY_MIN)
 
   // —— 启动 ——
   applyLoginItem(settings.get().openAtLogin)
+  // 本地词库用哪本书，以设置里记的为准
+  localWords.setCurrent(settings.get().localBookId)
   updateOverlay()
   controller.start()
   updates.start()
   applyVisibility()
   refreshTray()
-  if (auth.getStatus().state === 'ok') void sync.startup().then(() => writeback.flush())
+  if (isLocal()) lookup.kick()
+  else if (auth.getStatus().state === 'ok') void sync.startup().then(() => writeback.flush())
 
   return {
     openSettings: () => settingsWin.open(),
@@ -270,6 +321,7 @@ export async function boot(): Promise<AppHandle> {
       clearInterval(ticker)
       clearInterval(daily)
       writeback.dispose()
+      lookup.dispose()
       updates.dispose()
       idleWatcher.stop()
       mediaWatcher.stop()
