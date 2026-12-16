@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { builtinBookId, BUILTIN_WORDLISTS } from '../../src/main/local/builtin-wordlists'
 import { LocalLibrary } from '../../src/main/local/library'
 import { LocalOps } from '../../src/main/local/local-ops'
 import { JsonFile } from '../../src/main/store/json-file'
@@ -62,6 +63,52 @@ describe('LocalOps.import', () => {
   it('导入失败：抛出原因，不改设置、不通知、不叫醒查词', () => {
     const t = make({ source: 'local' })
     expect(() => t.ops.import({ text: '12345' })).toThrow(/没有找到/)
+    expect(t.settings.update).not.toHaveBeenCalled()
+    expect(t.onChange).not.toHaveBeenCalled()
+    expect(t.lookup.kick).not.toHaveBeenCalled()
+  })
+})
+describe('LocalOps.catalog / importBuiltin：词书市场', () => {
+  const firstId = BUILTIN_WORDLISTS[0].id
+  it('catalog 直接透传目录，不需要先选本地模式也能看', () => {
+    const t = make({ source: 'shanbay' })
+    expect(t.ops.catalog()).toEqual(t.ops.catalog())
+    expect(t.ops.catalog().map((c) => c.id)).toEqual(BUILTIN_WORDLISTS.map((w) => w.id))
+  })
+  it('本地模式、还没选词书：市场导入的书直接选上，开始备词、通知界面（和手动粘贴一样的联动）', () => {
+    const t = make({ source: 'local', localBookId: null })
+    const r = t.ops.importBuiltin(firstId)
+    expect(r.bookId).toBe(builtinBookId(firstId))
+    expect(t.current().localBookId).toBe(r.bookId)
+    expect(t.words.currentId()).toBe(r.bookId)
+    expect(t.lookup.kick).toHaveBeenCalledTimes(1)
+    expect(t.onChange).toHaveBeenCalledTimes(1)
+  })
+  it('扇贝模式：市场导入只是存书，不切模式、不选书（kick 照样会调，真正拦住联网的是下面那条真实 LookupService 的测试）', () => {
+    const t = make({ source: 'shanbay' })
+    t.ops.importBuiltin(firstId)
+    expect(t.settings.update).not.toHaveBeenCalled()
+    expect(t.current()).toMatchObject({ source: 'shanbay', localBookId: null })
+  })
+  it('已经选了别的词书：市场导入不会把当前书换掉', () => {
+    const t = make({ source: 'local' })
+    t.ops.import({ text: 'alpha' })
+    t.ops.importBuiltin(firstId)
+    expect(t.current().localBookId).toBe('local-mine-1')
+  })
+  it('重复导入同一本市场词书：还是同一本书，查词只叫醒一次事件不会重复爆发', () => {
+    const t = make({ source: 'local' })
+    t.ops.importBuiltin(firstId)
+    t.lookup.kick.mockClear()
+    const r2 = t.ops.importBuiltin(firstId)
+    expect(r2.bookId).toBe(builtinBookId(firstId))
+    expect(r2.added).toBe(0)
+    expect(t.ops.view().books).toHaveLength(1)
+    expect(t.lookup.kick).toHaveBeenCalledTimes(1)
+  })
+  it('id 不存在：抛出原因，不改设置、不通知、不叫醒查词', () => {
+    const t = make({ source: 'local' })
+    expect(() => t.ops.importBuiltin('nope')).toThrow('词书不存在')
     expect(t.settings.update).not.toHaveBeenCalled()
     expect(t.onChange).not.toHaveBeenCalled()
     expect(t.lookup.kick).not.toHaveBeenCalled()
@@ -143,6 +190,12 @@ describe('LocalOps + 真实的 LookupService：什么情况下才会联网', () 
   it('扇贝模式下导入单词：一个请求都不会发（不会因为导入了词表就悄悄访问有道）', async () => {
     const t = await real({ source: 'shanbay' })
     t.ops.import({ text: 'alpha\nbravo\ncharlie' })
+    await t.settle()
+    expect(t.urls).toEqual([])
+  })
+  it('扇贝模式下从词书市场导入一整本（几千个词）：同样一个请求都不会发', async () => {
+    const t = await real({ source: 'shanbay' })
+    t.ops.importBuiltin(BUILTIN_WORDLISTS[0].id)
     await t.settle()
     expect(t.urls).toEqual([])
   })
