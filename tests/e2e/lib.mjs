@@ -1,4 +1,5 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtempSync, openSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer-core'
@@ -62,4 +63,59 @@ export async function settingsPage(browser) {
   // 测试前把会影响观察的设置恢复成确定值（人手动点过设置页的话，状态会不一样）
   await page.evaluate(() => window.api.settings.setSettings({ visible: true, openAtLogin: false, mode: 'browse', pool: 'today', clickThrough: false, hideOnMedia: false, pauseOnIdle: false, intervalSec: 180 }))
   return page
+}
+/**
+ * 自己起一个应用实例：临时数据目录、E2E 模式、开着页面调试端口和主进程调试端口。
+ * 不需要登录，也不碰正在用的那份。settings 是预先写进数据目录的设置（默认把浮窗设成不显示，
+ * 测试时不在屏幕角落冒出一张卡片）。env 里的 STUDYWORD_UPDATE_URL 之类会原样带给应用。
+ */
+export function startInstance({ settings = { visible: false }, seed, env = {}, pagePort = 9533, inspectPort = 9534, appDir = join(here, '../..') } = {}) {
+  const data = mkdtempSync(join(tmpdir(), 'sw-e2e-'))
+  writeFileSync(join(data, 'settings.json'), JSON.stringify(settings))
+  seed?.(data)
+  const logFile = `${data}.log`
+  const bin = join(appDir, 'node_modules/electron/dist/Electron.app/Contents/MacOS/Electron')
+  const child = spawn(bin, ['.', `--remote-debugging-port=${pagePort}`, `--inspect=${inspectPort}`], {
+    cwd: appDir,
+    stdio: ['ignore', openSync(logFile, 'a'), openSync(logFile, 'a')],
+    env: { ...process.env, STUDYWORD_E2E: '1', STUDYWORD_USER_DATA: data, ...env }
+  })
+  const exited = new Promise((resolve) => child.once('exit', resolve))
+  /** 在主进程里执行一段表达式（Node 调试协议），返回它的值；连接中途断开（比如应用退出了）返回 undefined */
+  async function mainEval(expression) {
+    const targets = await (await fetch(`http://127.0.0.1:${inspectPort}/json`)).json()
+    const ws = new WebSocket(targets[0].webSocketDebuggerUrl)
+    await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, { once: true }); ws.addEventListener('error', reject, { once: true }) })
+    return new Promise((resolve, reject) => {
+      ws.addEventListener('close', () => resolve(undefined), { once: true })
+      ws.addEventListener('message', (m) => {
+        ws.close()
+        const r = JSON.parse(m.data).result
+        r.exceptionDetails ? reject(new Error(r.exceptionDetails.exception?.description ?? 'eval 出错')) : resolve(r.result.value)
+      }, { once: true })
+      ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true } }))
+    })
+  }
+  const stop = () => { if (child.exitCode === null) child.kill('SIGKILL') }
+  return { child, data, logFile, exited, mainEval, stop, pagePort }
+}
+/**
+ * 往数据目录里预置“有几个自编的词、登录已过期”的状态：浮窗照常出词（本地有词库就继续学），
+ * 同时因为登录已过期，应用不会联网同步。假 token 只是格式像 JWT、exp 在过去，没有任何真实凭据。
+ * 用法：startInstance({ seed: seedOfflineWords })
+ */
+export function seedOfflineWords(dir) {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
+  writeFileSync(join(dir, 'secrets.bin'), `raw1:${b64({ alg: 'none' })}.${b64({ exp: 1_600_000_000 })}.${b64({ sig: 'fake-for-e2e' })}`)
+  const word = (id) => ({
+    id, word: id, ipaUs: '', ipaUk: '', audioUs: '', audioUk: '', familiarity: 3, unit: '',
+    senses: [{ pos: 'n.', cn: `自编释义 ${id}`, en: '' }],
+    examples: [{ kind: 'normal', en: `This is an invented example for ${id}.`, cn: '自编例句。' }]
+  })
+  const ids = ['alpha', 'bravo', 'charlie', 'delta', 'echo']
+  const words = Object.fromEntries(ids.map((id) => [id, word(id)]))
+  writeFileSync(join(dir, 'words.json'), JSON.stringify({
+    version: 2, current: 'demo',
+    books: { demo: { book: { id: 'demo', name: '自编示例', dictionaryId: 'demo', total: ids.length }, syncedAt: Date.now(), words } }
+  }))
 }

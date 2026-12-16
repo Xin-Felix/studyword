@@ -46,7 +46,7 @@ const CUSTOM_LOOK = { floatScale: 1, floatOpacity: 0.9, floatBg: '#1f3a5f', floa
 const floatState = (over = {}) => ({
   view: 'word', message: '', word: WORD, exampleIndex: 0, expanded: false, pinned: false, paused: [],
   mode: 'browse', recallFirst: 'word', accent: 'us', sentenceRate: 0.85, look: LOOK,
-  notice: null, lastRating: null, seq: 1, ...over
+  notice: null, update: null, lastRating: null, seq: 1, ...over
 })
 const demo = (settings = {}) => ({
   now: NOW,
@@ -68,7 +68,7 @@ function installStub(d) {
     float: {
       getState: async () => d.floatState, onState: off, onPlay: off,
       hover: noop, resize: noop, rate: noop, next: noop, togglePin: noop, cycleExample: noop,
-      dragStart: noop, dragMove: noop, dragEnd: noop, openSettings: noop
+      dragStart: noop, dragMove: noop, dragEnd: noop, openSettings: noop, openUpdate: noop
     },
     settings: {
       getSettings: async () => d.settings, setSettings: async () => d.settings, onSettings: off, resetPosition: async () => {},
