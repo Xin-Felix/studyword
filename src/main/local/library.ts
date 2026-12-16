@@ -1,5 +1,7 @@
+import type { BuiltinCatalogEntry } from '../../shared/state'
 import { parseWordList, MAX_INPUT_CHARS } from '../../shared/wordlist'
 import type { LocalBookSummary, LocalWordsStore } from '../store/local-words-store'
+import { builtinBookId, BUILTIN_WORDLISTS, findBuiltinWordlist } from './builtin-wordlists'
 /** 词书 id 的写法：local- 开头，只含小写字母、数字和连字符 */
 export const BOOK_ID = /^local-[a-z0-9-]{1,60}$/
 export const MAX_BOOK_NAME = 40
@@ -60,6 +62,24 @@ export class LocalLibrary {
   remove(bookId: unknown): boolean {
     if (typeof bookId !== 'string' || !BOOK_ID.test(bookId)) return false
     return this.words.removeBook(bookId)
+  }
+  /** “词书市场”列表：名字、简介、分类、词数（不含单词本身，那些要导入了才会进本机存储） */
+  catalog(): BuiltinCatalogEntry[] {
+    return BUILTIN_WORDLISTS.map((w) => ({ id: w.id, name: w.name, desc: w.desc, category: w.category, count: w.words.length }))
+  }
+  /**
+   * 从词书市场导入一本内置词表。书的 id 是固定的（builtinBookId），所以重复点“导入”
+   * 还是同一本书：已经导入的词不受影响（也不会被在线查词清空重新查一遍）。
+   */
+  importBuiltin(id: unknown): ImportResult {
+    if (typeof id !== 'string') throw new LibraryError('词书不存在')
+    const list = findBuiltinWordlist(id)
+    if (!list) throw new LibraryError('词书不存在')
+    const bookId = builtinBookId(list.id)
+    const before = this.words.summaries().find((b) => b.id === bookId)?.total ?? 0
+    this.words.addWords({ id: bookId, name: list.name, origin: 'builtin' }, list.words)
+    const added = this.words.summaries().find((b) => b.id === bookId)!.total - before
+    return { bookId, name: list.name, added, rejected: 0, duplicates: list.words.length - added }
   }
   private nextBookId(): string {
     for (let n = 1; ; n++) {

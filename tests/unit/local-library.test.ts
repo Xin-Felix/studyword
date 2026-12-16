@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { builtinBookId, BUILTIN_WORDLISTS } from '../../src/main/local/builtin-wordlists'
 import { LibraryError, LocalLibrary } from '../../src/main/local/library'
 import { JsonFile } from '../../src/main/store/json-file'
 import { LocalWordsStore } from '../../src/main/store/local-words-store'
@@ -110,6 +111,66 @@ describe('LocalLibrary.import：坏输入', () => {
     const { lib } = make()
     expect(fails(() => lib.import({ text: 'a'.repeat(MAX_INPUT_CHARS + 1) }))).toMatch(/太长/)
     expect(lib.list()).toEqual([])
+  })
+})
+describe('LocalLibrary.catalog：词书市场的目录', () => {
+  it('每本都有 id/名字/简介/分类，词数和真实数据对得上，但不带单词本身', () => {
+    const { lib } = make()
+    const catalog = lib.catalog()
+    expect(catalog.length).toBe(BUILTIN_WORDLISTS.length)
+    expect(catalog.length).toBeGreaterThan(0)
+    for (const entry of catalog) {
+      const real = BUILTIN_WORDLISTS.find((w) => w.id === entry.id)!
+      expect(entry).toEqual({ id: real.id, name: real.name, desc: real.desc, category: real.category, count: real.words.length })
+      expect(entry.count).toBeGreaterThan(100)
+      expect('words' in entry).toBe(false)
+    }
+    // 还没导入任何一本之前，目录不受词库里有没有书影响
+    expect(lib.list()).toEqual([])
+  })
+})
+describe('LocalLibrary.importBuiltin：从词书市场一键导入', () => {
+  it('导入一本：书的 id 是固定的 local-list-<id>，origin 是 builtin，词是待查状态', () => {
+    const { lib, words } = make()
+    const target = BUILTIN_WORDLISTS[0]
+    const r = lib.importBuiltin(target.id)
+    expect(r).toEqual({ bookId: builtinBookId(target.id), name: target.name, added: target.words.length, rejected: 0, duplicates: 0 })
+    words.setCurrent(r.bookId)
+    expect(words.count()).toBe(target.words.length)
+    expect(words.all().every((w) => w.lookup === 'pending')).toBe(true)
+    expect(lib.list()).toEqual([{ id: r.bookId, name: target.name, total: target.words.length, ready: 0, missing: 0, pending: target.words.length, origin: 'builtin' }])
+  })
+  it('重复点“导入”：还是同一本书，不会重复加词，也不碰已经查到的内容', () => {
+    const { lib, words } = make()
+    const target = BUILTIN_WORDLISTS[0]
+    const first = lib.importBuiltin(target.id)
+    words.setCurrent(first.bookId)
+    const someWord = `local:${target.words[0]}`
+    words.applyLookup(someWord, { ipaUs: 'x', ipaUk: 'x', audioUs: '', audioUk: '', senses: [{ pos: '', cn: '已查', en: '' }], examples: [] }, 1)
+    const second = lib.importBuiltin(target.id)
+    expect(second).toEqual({ bookId: first.bookId, name: target.name, added: 0, rejected: 0, duplicates: target.words.length })
+    expect(lib.list()).toHaveLength(1)
+    expect(words.get(someWord)).toMatchObject({ lookup: 'ok' })
+  })
+  it('导入两本不同的内置词书：各自是独立的书，互不影响', () => {
+    const { lib } = make()
+    const [a, b] = BUILTIN_WORDLISTS
+    lib.importBuiltin(a.id)
+    lib.importBuiltin(b.id)
+    expect(lib.list().map((x) => x.id)).toEqual([builtinBookId(a.id), builtinBookId(b.id)])
+  })
+  it('不存在的 id、不是字符串、原型链上的名字：都是“词书不存在”，不会生成任何书', () => {
+    const { lib } = make()
+    for (const bad of ['nope', 'CET4', '', 5, null, undefined, {}, '__proto__', 'constructor', 'toString']) {
+      expect(fails(() => lib.importBuiltin(bad)), JSON.stringify(bad)).toBe('词书不存在')
+    }
+    expect(lib.list()).toEqual([])
+  })
+  it('内置词书走 importBuiltin 导入之后，用普通的 import（手动粘贴）追加会被拒绝', () => {
+    const { lib } = make()
+    const target = BUILTIN_WORDLISTS[0]
+    const r = lib.importBuiltin(target.id)
+    expect(fails(() => lib.import({ bookId: r.bookId, text: 'zzznew' }))).toBe('内置词书不能追加单词')
   })
 })
 describe('LocalLibrary.remove', () => {

@@ -126,3 +126,11 @@ export interface ImportOutcome {
   rejected: number
   duplicates: number
 }
+/** “词书市场”里的一本内置词表（只是目录信息，不含单词本身） */
+export interface BuiltinCatalogEntry {
+  id: string
+  name: string
+  desc: string
+  category: string
+  count: number
+}
