@@ -29,7 +29,6 @@ export interface LookupData {
  * 导入的词一开始只有名字（lookup = pending），在线查到之后才有释义，才会出现在浮窗里。
  */
 export class LocalWordsStore extends WordsStore {
-  private origins = new Map<string, 'mine' | 'builtin'>()
   /** 所有词书的概览，按创建顺序 */
   summaries(): LocalBookSummary[] {
     return Object.values(this.snapshot().books).map((b) => {
