@@ -57,14 +57,18 @@ const demo = (settings = {}) => ({
   stats: { today: { shown: 48, known: 31, vague: 9, unknown: 8 }, boxes: [5, 8, 12, 17, 14, 9], totalWords: 320, poolSize: 96 },
   writeback: { pending: 0, todayWords: 0, lastAt: 0 },
   update: { state: 'latest', current: VERSION, latest: VERSION, publishedAt: NOW - 2 * DAY, checkedAt: NOW - 3 * MIN },
-  library: {
-    // 两本都是自己导入的：内置词库还没做，示例数据不能暗示有这个功能
-    books: [
-      { id: 'local-mine-1', name: '我的词库', origin: 'mine', total: 86, ready: 52, missing: 4, pending: 30 },
-      { id: 'local-mine-2', name: '雅思词汇', origin: 'mine', total: 120, ready: 120, missing: 0, pending: 0 }
-    ]
-  },
-  lookup: { state: 'idle', ready: 52, missing: 4, pending: 30 }
+  // 截图里用全新用户的状态（还没有词书）：词书市场会自动展开，截图能一次看到市场长什么样
+  library: { books: [] },
+  lookup: { state: 'idle', ready: 0, missing: 0, pending: 0 },
+  // 词书市场的目录，和真实数据同一套 id/分类，方便对账；词数用示例数字，不用去读真实的词表文件
+  catalog: [
+    { id: 'cet4', name: '大学英语四级', desc: '四级核心词汇，大学英语四级考试大纲范围', category: 'exam', count: 3837 },
+    { id: 'cet6', name: '大学英语六级', desc: '六级核心词汇，大学英语六级考试大纲范围', category: 'exam', count: 5396 },
+    { id: 'kaoyan', name: '考研英语', desc: '全国硕士研究生入学考试英语科目核心词汇', category: 'exam', count: 4801 },
+    { id: 'toefl', name: '托福（TOEFL）', desc: 'TOEFL 考试核心词汇', category: 'abroad', count: 6951 },
+    { id: 'ielts', name: '雅思（IELTS）', desc: 'IELTS 考试核心词汇', category: 'abroad', count: 5013 },
+    { id: 'gre', name: 'GRE', desc: 'GRE 考试核心词汇', category: 'abroad', count: 7479 }
+  ]
 })
 
 // 在页面里运行：用桩代替预加载脚本提供的 window.api，并固定 Date.now
@@ -85,7 +89,8 @@ function installStub(d) {
       getWriteback: async () => d.writeback, onWriteback: off, flushWriteback: async () => {},
       getUpdate: async () => d.update, checkUpdate: async () => d.update, onUpdate: off, openLink: async () => {},
       getLocal: async () => d.library, onLocal: off, importWords: async () => ({ bookId: 'local-mine-1', name: '我的词库', added: 0, rejected: 0, duplicates: 0 }),
-      removeBook: async () => true, getLookup: async () => d.lookup, onLookup: off, retryLookup: async () => {}, retryMissing: async () => 0
+      removeBook: async () => true, getLookup: async () => d.lookup, onLookup: off, retryLookup: async () => {}, retryMissing: async () => 0,
+      getCatalog: async () => d.catalog, importBuiltinList: async () => ({ bookId: 'local-list-cet4', name: '大学英语四级', added: 0, rejected: 0, duplicates: 0 })
     }
   }
 }
@@ -101,7 +106,7 @@ const FLOAT_SHOTS = [
 // 设置页一次只显示一个标签页，一页一张图（id 和 SettingsApp.vue 里的 TABS 一致）
 const SETTINGS_SHOTS = [
   { tab: 'account', file: 'settings-account.png', settings: {} },
-  { tab: 'library', file: 'settings-library.png', settings: { source: 'local', localBookId: 'local-mine-1' } },
+  { tab: 'library', file: 'settings-library.png', settings: { source: 'local', localBookId: null } },
   { tab: 'study', file: 'settings-study.png', settings: {} },
   { tab: 'look', file: 'settings-look.png', settings: CUSTOM_LOOK },
   { tab: 'behavior', file: 'settings-behavior.png', settings: {} },
