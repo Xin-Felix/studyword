@@ -1,7 +1,7 @@
 {
   "name": "studyword",
-  "version": "0.2.4",
-  "description": "桌面浮窗背单词，词库来自扇贝",
+  "version": "0.3.0",
+  "description": "桌面浮窗背单词：扇贝账号或本地词库",
   "private": true,
   "author": "huangxin",
   "license": "MIT",
