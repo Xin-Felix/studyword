@@ -79,6 +79,38 @@ describe('LocalWordsStore：本地词书', () => {
     expect(store.get('local:b')?.lookup).toBe('ok')
     expect(store.retryMissing()).toBe(0)
   })
+  it('两本词书有同一个词（比如都有 abandon）：写查词结果只认当前书，不会把结果写去另一本已经查过的书', () => {
+    const { store } = make()
+    const CET4 = { id: 'local-list-cet4', name: '四级', origin: 'builtin' as const }
+    const GRE = { id: 'local-list-gre', name: 'GRE', origin: 'builtin' as const }
+    store.addWords(CET4, ['abandon'])
+    store.setCurrent(CET4.id)
+    store.applyLookup('local:abandon', DATA, 100) // 四级先查到，已经是 ok
+    store.addWords(GRE, ['abandon'])
+    store.setCurrent(GRE.id)
+    // 这里曾经的 bug：applyLookup/markMissing 会跨书找同名的词，总是先找到四级那份（已经是 ok 的），
+    // GRE 自己这份永远停在 pending，查词服务会把它当成“还没查”反复重查同一个词，卡死不动。
+    expect(store.get('local:abandon')?.lookup).toBe('pending')
+    expect(store.applyLookup('local:abandon', { ...DATA, senses: [{ pos: 'v.', cn: 'GRE 版本的释义', en: '' }] }, 200)).toBe(true)
+    expect(store.get('local:abandon')).toMatchObject({ lookup: 'ok', lookupAt: 200, senses: [{ pos: 'v.', cn: 'GRE 版本的释义', en: '' }] })
+    store.setCurrent(CET4.id)
+    expect(store.get('local:abandon')).toMatchObject({ lookup: 'ok', lookupAt: 100, senses: DATA.senses }) // 四级那份没被动过
+  })
+  it('同样的道理：markMissing 也只认当前书', () => {
+    const { store } = make()
+    const CET4 = { id: 'local-list-cet4', name: '四级', origin: 'builtin' as const }
+    const GRE = { id: 'local-list-gre', name: 'GRE', origin: 'builtin' as const }
+    store.addWords(CET4, ['zzznope'])
+    store.setCurrent(CET4.id)
+    store.markMissing('local:zzznope', 1)
+    store.addWords(GRE, ['zzznope'])
+    store.setCurrent(GRE.id)
+    expect(store.get('local:zzznope')?.lookup).toBe('pending')
+    expect(store.markMissing('local:zzznope', 2)).toBe(true)
+    expect(store.get('local:zzznope')).toMatchObject({ lookup: 'missing', lookupAt: 2 })
+    store.setCurrent(CET4.id)
+    expect(store.get('local:zzznope')).toMatchObject({ lookup: 'missing', lookupAt: 1 })
+  })
   it('多本词书：概览按创建顺序；删掉当前的那本，当前书清空；删不存在的返回 false', () => {
     const { store } = make()
     store.addWords(MINE, ['a'])

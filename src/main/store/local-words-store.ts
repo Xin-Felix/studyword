@@ -125,17 +125,17 @@ export class LocalWordsStore extends WordsStore {
     for (const w of this.all()) if (w.lookup === 'pending') n++
     return n
   }
-  /** 写入查到的内容 */
+  /** 写入查到的内容；只认当前书里的这个词，不会因为别的书也有同名的词（比如两本词书都有 abandon）而写错地方 */
   applyLookup(id: string, data: LookupData, now: number): boolean {
-    const w = this.find(id)
+    const w = this.get(id)
     if (!w) return false
     Object.assign(w, data, { lookup: 'ok' as const, lookupAt: now, extrasAt: now })
     this.touch(true)
     return true
   }
-  /** 在线词典里没有这个词：记下来，不再反复去查 */
+  /** 在线词典里没有这个词：记下来，不再反复去查（同样只认当前书） */
   markMissing(id: string, now: number): boolean {
-    const w = this.find(id)
+    const w = this.get(id)
     if (!w) return false
     w.lookup = 'missing'
     w.lookupAt = now
@@ -157,9 +157,5 @@ export class LocalWordsStore extends WordsStore {
   /** 当前书里的词，只有词表里的（不管有没有查到） */
   allWords(): Word[] {
     return this.all()
-  }
-  private find(id: string): Word | undefined {
-    for (const b of Object.values(this.snapshot().books)) if (b.words[id]) return b.words[id]
-    return undefined
   }
 }

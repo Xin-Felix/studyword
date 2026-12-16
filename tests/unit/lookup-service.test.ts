@@ -265,6 +265,26 @@ describe('LookupService：出错时的表现', () => {
     expect(s.words.get('local:aa')?.lookup).toBe('pending')
   })
 })
+describe('LookupService：两本词书共用同一个词（真实事故：切到第二本后永远卡在共用的第一个词上）', () => {
+  it('第一本查完、切到共用同一个词的第二本：不会一直重查那个共用的词，能往后继续查完第二本', async () => {
+    const s = setup({ names: ['shared', 'onlyfirst'] })
+    s.svc.kick()
+    await s.settle()
+    expect(s.words.counts()).toEqual({ ready: 2, missing: 0, pending: 0 })
+    const hitsBeforeSwitch = s.requests.length
+    const SECOND = { id: 'local-mine-2', name: '第二本', origin: 'mine' as const }
+    // 第二本第一个词和第一本的某个词同名（local: 前缀下 id 会撞），复现真实场景：两本考试词表大概率共用很多常见词
+    s.words.addWords(SECOND, ['shared', 'onlysecond'])
+    s.words.setCurrent(SECOND.id)
+    s.svc.kick()
+    await s.settle()
+    // 曾经的 bug：applyLookup 跨书找同名词，总是先找到第一本已经查过的那份，第二本自己的 shared 永远是 pending，
+    // pendingIds 每次都还是先吐出它，查词服务卡在这一个词上，'onlysecond' 永远轮不到。
+    expect(s.words.counts()).toEqual({ ready: 2, missing: 0, pending: 0 })
+    expect(s.requests.length).toBeGreaterThan(hitsBeforeSwitch + 1) // 真的为第二本多发了请求（shared 和 onlysecond 各一次），不是卡死不动
+    expect(s.requests.map((r) => r.word)).toContain('onlysecond')
+  })
+})
 describe('LookupService：别的', () => {
   it('同时 kick 很多次也只有一个循环在跑', async () => {
     const s = setup()
