@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import {
-  BACKOFF_BASE_MS, BACKOFF_MAX_MS, BUFFER_HIGH, BUFFER_LOW, LookupService, MAX_FORMAT_ERRORS, MIN_GAP_MS, type FetchLike
+  BUFFER_HIGH, BUFFER_LOW, LookupService, MAX_FORMAT_ERRORS, MIN_GAP_MS, RETRY_DELAY_MS, type FetchLike
 } from '../../src/main/lookup/lookup-service'
 import { JsonFile } from '../../src/main/store/json-file'
 import { LocalWordsStore } from '../../src/main/store/local-words-store'
@@ -153,7 +153,7 @@ describe('LookupService：不批量爬，只保证有词备着', () => {
   })
 })
 describe('LookupService：出错时的表现', () => {
-  it('网络错误：词保持待查，退避 30 秒后重试同一个词，成功后恢复；错误不会让词被标成查不到', async () => {
+  it('网络错误：词保持待查，等 RETRY_DELAY_MS 后重试同一个词，成功后恢复；错误不会让词被标成查不到', async () => {
     let calls = 0
     const s = setup({
       names: ['aa', 'bb'],
@@ -166,7 +166,7 @@ describe('LookupService：出错时的表现', () => {
     s.svc.kick()
     await s.settle()
     expect(s.requests.map((r) => r.word)).toEqual(['aa', 'aa', 'aa', 'bb'])
-    expect(s.sleeps.filter((x) => x >= BACKOFF_BASE_MS)).toEqual([BACKOFF_BASE_MS, BACKOFF_BASE_MS * 2])
+    expect(s.sleeps.filter((x) => x >= RETRY_DELAY_MS)).toEqual([RETRY_DELAY_MS, RETRY_DELAY_MS])
     expect(s.words.counts()).toEqual({ ready: 2, missing: 0, pending: 0 })
     expect(s.svc.status().error).toBeUndefined()
   })
@@ -198,15 +198,14 @@ describe('LookupService：出错时的表现', () => {
       expect(s.words.get('local:aa')?.lookup, String(code)).toBe('ok')
     }
   })
-  it('退避时间翻倍，最多等 BACKOFF_MAX_MS', async () => {
+  it('连续出错很多次：每次都还是等 RETRY_DELAY_MS，不会越等越久', async () => {
     let n = 0
     const s = setup({ names: ['aa'], reply: (w) => (++n <= 12 ? reply(503) : Response.json(found(w))) })
     s.svc.kick()
     await s.settle()
-    const waits = s.sleeps.filter((x) => x >= BACKOFF_BASE_MS)
-    expect(waits.slice(0, 5)).toEqual([30_000, 60_000, 120_000, 240_000, 480_000])
-    expect(Math.max(...waits)).toBe(BACKOFF_MAX_MS)
-    expect(waits.slice(5).every((x) => x === BACKOFF_MAX_MS)).toBe(true)
+    const waits = s.sleeps.filter((x) => x >= RETRY_DELAY_MS)
+    expect(waits).toHaveLength(12)
+    expect(waits.every((x) => x === RETRY_DELAY_MS)).toBe(true)
   })
   it('超时和被中止：当作网络问题重试', async () => {
     let first = true

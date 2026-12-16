@@ -7,9 +7,8 @@ export const MIN_GAP_MS = 600
 /** 存的“查到了、还没看过的词”少于这个数才开始补，补到 BUFFER_HIGH 为止：平均每分钟只有几个请求 */
 export const BUFFER_LOW = 30
 export const BUFFER_HIGH = 50
-/** 出错后第一次等多久再试，之后每次翻倍，最多等这么久 */
-export const BACKOFF_BASE_MS = 30_000
-export const BACKOFF_MAX_MS = 10 * 60_000
+/** 出错后多久重试同一个词：固定等这么久，不翻倍——正常用量不至于被有道一直限制，等太久反而像卡死 */
+export const RETRY_DELAY_MS = 10_000
 /** 连续这么多个词都读不懂，就认为接口的格式变了，停下来 */
 export const MAX_FORMAT_ERRORS = 5
 const TIMEOUT_MS = 10_000
@@ -46,7 +45,7 @@ const isTimeout = (e: unknown): boolean => e instanceof Error && (e.name === 'Ti
  * - 一次只发一个请求，相邻两个请求至少隔 MIN_GAP_MS；
  * - 不是一下子把整本词书都查了：只保证有 BUFFER_LOW 到 BUFFER_HIGH 个“查到了、还没看过的词”备着，随着轮播再补；
  * - 查到的存在本机，永远不重查；在线词典里没有的也记下来，不再反复去问；
- * - 出错就退避（30 秒起，翻倍，最多 10 分钟）；连续几个词都读不懂，就停下并告诉用户。
+ * - 出错就等 RETRY_DELAY_MS 再试同一个词，不翻倍；连续几个词都读不懂，就停下并告诉用户。
  */
 export class LookupService {
   private readonly throttle: Throttle
@@ -56,7 +55,6 @@ export class LookupService {
   private filling = false
   private disposed = false
   private stopped: string | null = null
-  private errors = 0
   private formatErrors = 0
   private retryAt = 0
   private lastError: string | undefined
@@ -82,9 +80,8 @@ export class LookupService {
     if (!this.wantMore()) return
     void this.run()
   }
-  /** 用户点“重试”：清掉退避和停下的状态 */
+  /** 用户点“重试”：清掉等待和停下的状态 */
   retry(): void {
-    this.errors = 0
     this.formatErrors = 0
     this.retryAt = 0
     this.stopped = null
@@ -135,9 +132,8 @@ export class LookupService {
         const outcome = await this.throttle.run(() => this.fetchOne(word))
         if (this.disposed) return
         if (outcome.kind === 'retry') {
-          this.errors++
           this.lastError = outcome.message
-          const delay = Math.min(BACKOFF_BASE_MS * 2 ** (this.errors - 1), BACKOFF_MAX_MS)
+          const delay = RETRY_DELAY_MS
           this.retryAt = this.now() + delay
           this.d.log?.(`查词失败，${Math.round(delay / 1000)} 秒后再试：${outcome.message}`)
           this.d.onChange()
@@ -145,7 +141,6 @@ export class LookupService {
           this.retryAt = 0
           continue
         }
-        this.errors = 0
         this.lastError = undefined
         const r = outcome.kind === 'parsed' ? outcome.result : null
         if (!r || r.kind === 'unreadable') {
