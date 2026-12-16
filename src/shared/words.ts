@@ -41,6 +41,13 @@ export interface Word {
   freq?: Freq
   /** 例句和词频补全完成的时间戳 */
   extrasAt?: number
+  /**
+   * 本地词库里的词：在线查词的状态。pending 还没查（没有释义，不会出现在浮窗里），
+   * ok 查到了，missing 在线词典里没有这个词。扇贝词库的词没有这个字段。
+   */
+  lookup?: 'pending' | 'ok' | 'missing'
+  /** 最近一次在线查词的时间戳 */
+  lookupAt?: number
 }
 
 export interface BookInfo {
@@ -49,3 +56,9 @@ export interface BookInfo {
   dictionaryId: string
   total: number
 }
+/** 本地词库里的词 id 都以它开头，不会和扇贝的词 id 撞上（进度表是两种模式共用的） */
+export const LOCAL_ID_PREFIX = 'local:'
+export const localWordId = (word: string): string => `${LOCAL_ID_PREFIX}${word}`
+export const isLocalWordId = (id: string): boolean => id.startsWith(LOCAL_ID_PREFIX)
+/** 本地词书的 id 约定：自己导入的叫 mine-<序号>，内置的叫 list-<名字> */
+export const LOCAL_BOOK_PREFIX = 'local-'
