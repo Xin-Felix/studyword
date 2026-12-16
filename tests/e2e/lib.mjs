@@ -1,4 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process'
+import http from 'node:http'
 import { mkdtempSync, openSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -118,4 +119,46 @@ export function seedOfflineWords(dir) {
     version: 2, current: 'demo',
     books: { demo: { book: { id: 'demo', name: '自编示例', dictionaryId: 'demo', total: ids.length }, syncedAt: Date.now(), words } }
   }))
+}
+/**
+ * 本机的假“有道词典”：按有道查词接口的结构返回自编的内容，不联网。
+ * 以 zz 开头的词“查不到”；mode 可以改成 'down'（503）、'limit'（429）、'junk'（读不懂）来模拟出错。
+ * 返回 { url（填给应用的 STUDYWORD_LOOKUP_URL）, hits（收到的请求）, setMode, close }。
+ */
+export async function startFakeYoudao(port = 0) {
+  const hits = []
+  let mode = 'ok'
+  const entry = (w) => ({
+    input: w,
+    ec: { exam_type: ['自编'], word: [{ usphone: 'ˈfeɪk', ukphone: 'ˈfeɪk', usspeech: `${encodeURIComponent(w)}&type=2`, ukspeech: `${encodeURIComponent(w)}&type=1`, trs: [{ tr: [{ l: { i: [`n. ${w} 的自编释义`] } }] }] }] },
+    blng_sents_part: { 'sentence-pair': [{ sentence: `An invented sentence with ${w} in it.`, 'sentence-translation': `一句带有 ${w} 的自编例句。`, 'sentence-speech': `invented&le=eng` }] }
+  })
+  const server = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x')
+    const send = (code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type }); res.end(typeof body === 'string' ? body : JSON.stringify(body)) }
+    if (u.pathname === '/dictvoice') return send(200, 'ID3', 'audio/mpeg')
+    if (u.pathname !== '/jsonapi') return send(404, {})
+    const w = u.searchParams.get('q') ?? ''
+    hits.push({ word: w, ua: req.headers['user-agent'], cookie: req.headers.cookie, at: Date.now() })
+    if (mode === 'down') return send(503, {})
+    if (mode === 'limit') return send(429, {})
+    if (mode === 'junk') return send(200, '<html>not json</html>')
+    if (w.startsWith('zz')) return send(200, { input: w, lang: 'en', le: 'en', meta: { input: w } })
+    return send(200, entry(w))
+  })
+  await new Promise((r) => server.listen(port, '127.0.0.1', r))
+  return {
+    url: `http://127.0.0.1:${server.address().port}`,
+    hits,
+    setMode: (m) => { mode = m },
+    close: () => new Promise((r) => server.close(r))
+  }
+}
+/** 预置一本本地词书（只有名字，等应用去“查”），并把设置调成本地词库模式。用法：startInstance({ settings: localSettings(), seed: seedLocalBook(['a', 'b']) }) */
+export const localSettings = (over = {}) => ({ visible: true, source: 'local', localBookId: 'local-mine-1', intervalSec: 600, pauseOnIdle: false, hideOnMedia: false, ...over })
+export function seedLocalBook(names, { id = 'local-mine-1', name = '我的词库' } = {}) {
+  return (dir) => {
+    const words = Object.fromEntries(names.map((w) => [`local:${w}`, { id: `local:${w}`, word: w, ipaUs: '', ipaUk: '', audioUs: '', audioUk: '', senses: [], familiarity: 0, unit: '', lookup: 'pending' }]))
+    writeFileSync(join(dir, 'local-words.json'), JSON.stringify({ version: 2, current: id, books: { [id]: { book: { id, name, dictionaryId: 'mine', total: names.length }, syncedAt: 0, words } } }))
+  }
 }
