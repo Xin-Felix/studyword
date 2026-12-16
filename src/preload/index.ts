@@ -54,6 +54,8 @@ const api: Api = {
     onLocal: listen(CH.localChanged),
     importWords: (req) => call(CH.localImport, req),
     removeBook: (id) => call(CH.localRemove, id),
+    getCatalog: () => call(CH.localCatalog),
+    importBuiltinList: (id) => call(CH.localImportBuiltin, id),
     getLookup: () => call(CH.lookupGet),
     onLookup: listen(CH.lookupChanged),
     retryLookup: () => call(CH.lookupRetry),

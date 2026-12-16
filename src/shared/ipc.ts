@@ -1,7 +1,7 @@
 import type { LinkKey } from './about'
 import type { Rating } from './progress'
 import type { Settings } from './settings'
-import type { AuthStatus, FloatState, ImportOutcome, LocalLibraryView, LookupStatus, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from './state'
+import type { AuthStatus, BuiltinCatalogEntry, FloatState, ImportOutcome, LocalLibraryView, LookupStatus, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from './state'
 
 /** 主进程和渲染进程之间的通道名，两边都从这里引用，避免拼写不一致 */
 export const CH = {
@@ -26,6 +26,8 @@ export const CH = {
   localImport: 'local:import',
   localRemove: 'local:remove',
   localRetryMissing: 'local:retry-missing',
+  localCatalog: 'local:catalog',
+  localImportBuiltin: 'local:import-builtin',
   openSettings: 'app:open-settings',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
@@ -106,6 +108,10 @@ export interface SettingsApi {
   onLocal(cb: (v: LocalLibraryView) => void): Unsubscribe
   importWords(req: { text: string; name?: string; bookId?: string }): Promise<ImportOutcome>
   removeBook(bookId: string): Promise<boolean>
+  /** 词书市场的目录：固定的列表，不会变，不用订阅推送 */
+  getCatalog(): Promise<BuiltinCatalogEntry[]>
+  /** 从词书市场一键导入一本 */
+  importBuiltinList(id: string): Promise<ImportOutcome>
   /** 在线查词：状态、重试（清掉退避和“停下了”）、把查不到的词放回待查 */
   getLookup(): Promise<LookupStatus>
   onLookup(cb: (s: LookupStatus) => void): Unsubscribe
