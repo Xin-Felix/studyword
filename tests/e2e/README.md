@@ -24,6 +24,7 @@ STUDYWORD_DEV_TOKEN="$SHANBAY_AUTH_TOKEN" tests/e2e/launch.sh
 | `probe-sync.mjs` / `wait-sync.mjs` | 首次同步：何时出词、进度、例句补全 | 是（启动时） |
 | `probe-interact.mjs` | 悬停展开、评分、固定、换例句、发音请求 | 是 |
 | `probe-settings-tabs.mjs` | 设置页标签页：默认停在第一页、一次只显示一个面板、默认窗口下每页不用滚动、键盘切换、切走再切回来输入还在 | 否 |
+| `probe-builtin-catalog.mjs` | 词书市场：目录接口的形状（不带词本身）、浮窗页调用被拒绝、真实点击“导入”把内置词表加进本地词库并自动选中、接着走在线查词、重复导入幂等。自己起实例和假“有道” | 否 |
 | `probe-about.mjs` | 设置页“关于”：版本、制作人、链接、检查更新（本机假的 GitHub 接口：有新版本、已是最新、限流、5xx、乱码）、自动检查开关、链接只认预设名字、浮窗页没权限调用 | 否 |
 | `probe-appearance.mjs` | 浮窗外观：大小（窗口尺寸、右下角不动、点得到整张卡片）、透明度、背景色/文字色、落盘、恢复默认 | 是（浮窗里要有词） |
 | `probe-modes.mjs` | 回忆模式、自动发音、轮播间隔、悬停暂停 | 是 |
