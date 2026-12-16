@@ -88,3 +88,19 @@ export interface StatsView {
   totalWords: number
   poolSize: number
 }
+/** 本地词库在线查词的状态，设置页显示用 */
+export interface LookupStatus {
+  /**
+   * off：没开（不是本地词库模式，或者关了在线查词）；idle：存的够了，在等；working：正在查；
+   * waiting：出错了，过一会儿自动重试；stopped：连续几次读不懂，停下了（接口的格式可能变了）
+   */
+  state: 'off' | 'idle' | 'working' | 'waiting' | 'stopped'
+  /** 当前词书里：查到了、在线词典里没有、还没查的各有多少 */
+  ready: number
+  missing: number
+  pending: number
+  /** waiting 和 stopped 时的原因 */
+  error?: string
+  /** waiting 时，什么时候会再试（毫秒时间戳） */
+  retryAt?: number
+}

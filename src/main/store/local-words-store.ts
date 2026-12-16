@@ -108,6 +108,16 @@ export class LocalWordsStore extends WordsStore {
     for (const w of this.all()) if (w.lookup === 'ok' && pred(w)) n++
     return n
   }
+  /** 当前书里：查到了、查不到、还没查的各有多少（一次遍历） */
+  counts(): { ready: number; missing: number; pending: number } {
+    const c = { ready: 0, missing: 0, pending: 0 }
+    for (const w of this.all()) {
+      if (w.lookup === 'ok') c.ready++
+      else if (w.lookup === 'missing') c.missing++
+      else c.pending++
+    }
+    return c
+  }
   pendingCount(): number {
     let n = 0
     for (const w of this.all()) if (w.lookup === 'pending') n++
