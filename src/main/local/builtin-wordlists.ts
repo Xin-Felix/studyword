@@ -1,3 +1,4 @@
+import { builtinBookId } from '../../shared/words'
 import data from './builtin-wordlists.json'
 /**
  * 内置词表：“词库”页“词书市场”一键导入用。数据由 scripts/generate-builtin-wordlists.py
@@ -15,5 +16,5 @@ export const BUILTIN_WORDLISTS: readonly BuiltinWordlist[] = data as BuiltinWord
 export function findBuiltinWordlist(id: string): BuiltinWordlist | undefined {
   return BUILTIN_WORDLISTS.find((w) => w.id === id)
 }
-/** 内置词书在本地词库里的 id：固定写法，所以重复点“导入”是同一本书，不会越点越多 */
-export const builtinBookId = (listId: string): string => `local-list-${listId}`
+/** book id 的写法在 shared/words.ts 里（渲染进程也要按同样的写法判断某本是不是已经导入过了） */
+export { builtinBookId }

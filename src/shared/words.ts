@@ -62,3 +62,5 @@ export const localWordId = (word: string): string => `${LOCAL_ID_PREFIX}${word}`
 export const isLocalWordId = (id: string): boolean => id.startsWith(LOCAL_ID_PREFIX)
 /** 本地词书的 id 约定：自己导入的叫 mine-<序号>，内置的叫 list-<名字> */
 export const LOCAL_BOOK_PREFIX = 'local-'
+/** 内置词表（词书市场）在本地词库里的 id：固定写法，重复导入还是同一本书。渲染进程不碰词表数据本身，但要按同样的写法判断某本内置词书是不是已经导入过了 */
+export const builtinBookId = (listId: string): string => `${LOCAL_BOOK_PREFIX}list-${listId}`
