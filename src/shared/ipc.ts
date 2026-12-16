@@ -1,7 +1,7 @@
 import type { LinkKey } from './about'
 import type { Rating } from './progress'
 import type { Settings } from './settings'
-import type { AuthStatus, FloatState, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from './state'
+import type { AuthStatus, FloatState, ImportOutcome, LocalLibraryView, LookupStatus, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from './state'
 
 /** 主进程和渲染进程之间的通道名，两边都从这里引用，避免拼写不一致 */
 export const CH = {
@@ -19,6 +19,13 @@ export const CH = {
   floatDragEnd: 'float:drag-end',
   floatOpenUpdate: 'float:open-update',
   lookupChanged: 'lookup:changed',
+  lookupGet: 'lookup:get',
+  lookupRetry: 'lookup:retry',
+  localGet: 'local:get',
+  localChanged: 'local:changed',
+  localImport: 'local:import',
+  localRemove: 'local:remove',
+  localRetryMissing: 'local:retry-missing',
   openSettings: 'app:open-settings',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
@@ -94,6 +101,16 @@ export interface SettingsApi {
   onUpdate(cb: (s: UpdateStatus) => void): Unsubscribe
   /** 用系统浏览器打开一个预设的链接；网址只在主进程里查表 */
   openLink(key: LinkKey): Promise<void>
+  /** 本地词库：词书列表、导入、删除 */
+  getLocal(): Promise<LocalLibraryView>
+  onLocal(cb: (v: LocalLibraryView) => void): Unsubscribe
+  importWords(req: { text: string; name?: string; bookId?: string }): Promise<ImportOutcome>
+  removeBook(bookId: string): Promise<boolean>
+  /** 在线查词：状态、重试（清掉退避和“停下了”）、把查不到的词放回待查 */
+  getLookup(): Promise<LookupStatus>
+  onLookup(cb: (s: LookupStatus) => void): Unsubscribe
+  retryLookup(): Promise<void>
+  retryMissing(): Promise<number>
 }
 
 export interface Api {

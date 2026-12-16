@@ -104,3 +104,25 @@ export interface LookupStatus {
   /** waiting 时，什么时候会再试（毫秒时间戳） */
   retryAt?: number
 }
+/** 本地词书的概览（设置页的词书列表用） */
+export interface LocalBookView {
+  id: string
+  name: string
+  total: number
+  ready: number
+  missing: number
+  pending: number
+  /** mine：自己导入的；builtin：内置词表 */
+  origin: 'mine' | 'builtin'
+}
+export interface LocalLibraryView {
+  books: LocalBookView[]
+}
+/** 导入单词的结果 */
+export interface ImportOutcome {
+  bookId: string
+  name: string
+  added: number
+  rejected: number
+  duplicates: number
+}

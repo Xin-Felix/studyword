@@ -49,7 +49,15 @@ const api: Api = {
     openLink: (key) => call(CH.openLink, key),
     getWriteback: () => call(CH.writebackGet),
     onWriteback: listen(CH.writebackChanged),
-    flushWriteback: () => call(CH.writebackFlush)
+    flushWriteback: () => call(CH.writebackFlush),
+    getLocal: () => call(CH.localGet),
+    onLocal: listen(CH.localChanged),
+    importWords: (req) => call(CH.localImport, req),
+    removeBook: (id) => call(CH.localRemove, id),
+    getLookup: () => call(CH.lookupGet),
+    onLookup: listen(CH.lookupChanged),
+    retryLookup: () => call(CH.lookupRetry),
+    retryMissing: () => call(CH.localRetryMissing)
   }
 }
 
