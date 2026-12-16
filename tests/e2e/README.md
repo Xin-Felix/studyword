@@ -34,6 +34,7 @@ STUDYWORD_DEV_TOKEN="$SHANBAY_AUTH_TOKEN" tests/e2e/launch.sh
 | `probe-login.mjs` | 内嵌登录窗口抓取 cookie、手动粘贴、错误提示、退出登录 | 是（`SHANBAY_AUTH_TOKEN`） |
 | `probe-restart.mjs` | 重启后登录态恢复、token 失效后的表现 | 是 |
 | `probe-single-instance.mjs` | 第二次启动只会打开设置窗口 | 是 |
+| `probe-update-notice.mjs` | 有新版本时：浮窗的小点和展开后的“下载”、托盘菜单那一条、关于页的“下载安装包”，点下去打开的地址；没有安装包时退回发布页；检查失败提示不消失、已是最新提示消失；只认来自浮窗的消息。自己起实例并把 GitHub 接口指到本机假服务，不联网 | 否 |
 | `probe-pinned-rate.mjs` | 固定展开后点认识/模糊/不认识：仍然固定展开，不收成小条；没固定时评完收起的老行为不变。自己起临时实例、自编的词、登录已过期（不联网），不碰你的账号 | 否 |
 | `probe-float-close.mjs` | 浮窗不会被 Cmd+W 关掉（对它调 `close()` 被拦下），设置窗口照常能关，应用退出时不被拦。自己起临时实例、用主进程调试端口，不碰你在用的那份 | 否 |
 | `probe-permissions.mjs` | 摄像头、麦克风、定位、通知请求一律被拒绝 | 否 |
