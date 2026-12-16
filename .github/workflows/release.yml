@@ -6,7 +6,7 @@ on:
       version:
         description: 版本号（不带 v）
         required: true
-        default: "0.2.3"
+        default: "0.2.4"
 
 permissions:
   contents: write
@@ -58,6 +58,9 @@ jobs:
           cat > notes.md <<'EOF'
           ## StudyWord v${{ inputs.version }}
 
-          - 测试升级功能用的版本，功能与 v0.2.2 相同。
+          - 有新版本时，浮窗（收起时一个蓝点，展开后一行“下载”）和菜单栏图标的菜单里都会提示。
+          - 设置“关于”页新增“下载安装包”按钮：按你的系统直接打开对应安装包的下载（Apple 芯片 Mac 是 dmg，Windows 是安装包），没有对应安装包时仍是打开发布页。应用本身不下载、不安装。
+          - 修复：固定展开后点“认识/模糊/不认识”，不再变回小条，保持固定并直接显示下一个词。
+          - 修复：浮窗有焦点时按 Cmd+W 不再把浮窗关掉。
           EOF
           gh release create "v${{ inputs.version }}" artifacts/* --repo ${{ github.repository }} --title "StudyWord v${{ inputs.version }}" --notes-file notes.md --latest
