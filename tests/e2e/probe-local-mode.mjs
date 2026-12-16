@@ -22,6 +22,18 @@ try {
   ok(s1.word.id.startsWith('local:') && s1.word.lookup === 'ok', '词是本地词库里的（local: 开头，已查到）')
   ok(s1.word.ipaUs === 'ˈfeɪk' && s1.word.audioUs.startsWith(`${fake.url}/dictvoice?audio=`), '音标和发音地址写进了词里')
   ok(s1.word.examples?.length === 1 && s1.word.examples[0].en.includes('<vocab>'), '例句带上了，目标词被标出来')
+  // 真实环境下（不是这里测的假服务）有道的发音地址是 https://dict.youdao.com/dictvoice?...，
+  // 内容安全策略必须放行这个域名，点发音才会有声音（曾经漏掉，CSP 只认了扇贝的 *.baydn.com，点了没反应也不报错）
+  const cspViolations = await float.evaluate(async () => {
+    const v = []
+    const onViolation = (e) => v.push(`${e.violatedDirective} ${e.blockedURI}`)
+    document.addEventListener('securitypolicyviolation', onViolation)
+    new Audio('https://dict.youdao.com/dictvoice?audio=test').play().catch(() => {})
+    await new Promise((r) => setTimeout(r, 300))
+    document.removeEventListener('securitypolicyviolation', onViolation)
+    return v
+  })
+  ok(cspViolations.length === 0, `内容安全策略放行有道的发音地址 dict.youdao.com：${JSON.stringify(cspViolations)}`)
   // 2. 等所有词都处理完（3 个查得到，1 个查不到），然后看请求
   await waitFor(async () => fake.hits.length >= 4, '四个词都问过一遍', 20000, 300)
   await sleep(1500)
