@@ -26,6 +26,8 @@ export interface FloatState {
   look: FloatLook
   /** 不挡路的提示，如登录已过期；没有则为 null */
   notice: string | null
+  /** 有新版本时是它的版本号（不带 v），没有则为 null；浮窗和托盘据此提示，点一下去下载 */
+  update: string | null
   /** 最近一次评分，用于做一下反馈动画 */
   lastRating: Rating | null
   /** 每次换词自增，渲染端据此重置状态 */
@@ -72,6 +74,8 @@ export interface UpdateStatus {
   publishedAt?: number
   /** 有新版本时的更新说明（纯文本，已截短） */
   notes?: string
+  /** 有新版本、且发布里有适合这台电脑的安装包时：文件名和大小（字节）。下载地址只在主进程里，页面按名字“download”去打开 */
+  download?: { name: string; size: number }
   /** 最近一次检查结束的时间（毫秒），还没检查过为 0 */
   checkedAt: number
   /** state 为 error 时的原因 */

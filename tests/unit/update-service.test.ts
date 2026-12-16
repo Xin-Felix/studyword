@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { UpdateStatus } from '../../src/shared/state'
 import { CHECK_INTERVAL_MS, FIRST_CHECK_DELAY_MS, UpdateService } from '../../src/main/update/service'
-import { release, reply, TAG_URL } from './helpers/update'
+import { asset, assets022, release, reply, TAG_URL } from './helpers/update'
 
 afterEach(() => vi.useRealTimers())
 const NOW = Date.parse('2026-12-12T08:00:00Z')
@@ -158,5 +158,69 @@ describe('UpdateService.start（自动检查）', () => {
     early.svc.dispose()
     await vi.advanceTimersByTimeAsync(FIRST_CHECK_DELAY_MS * 2)
     expect(early.calls).toHaveLength(0)
+  })
+})
+describe('UpdateService：直接下载安装包', () => {
+  const MAC = { os: 'darwin', arch: 'arm64' }
+  function withPlatform(platform: { os: string; arch: string } | undefined, current = '0.2.1') {
+    const statuses: UpdateStatus[] = []
+    let body: unknown = release({ assets: assets022() })
+    const svc = new UpdateService({
+      currentVersion: current,
+      platform,
+      fetch: async () => reply(body),
+      enabled: () => true,
+      onStatus: (s) => statuses.push(s),
+      now: () => NOW
+    })
+    return { svc, statuses, serve: (b: unknown) => (body = b) }
+  }
+  it('有新版本又有适合的安装包：状态里带文件名和大小，下载地址只在主进程里取', async () => {
+    const { svc } = withPlatform(MAC)
+    const st = await svc.check()
+    expect(st).toMatchObject({ state: 'available', download: { name: 'StudyWord-0.2.2-arm64.dmg', size: 117_921_892 } })
+    expect(JSON.stringify(st)).not.toContain('releases/download')
+    expect(svc.downloadUrl()).toBe('https://github.com/Xin-Felix/studyword/releases/download/v0.2.2/StudyWord-0.2.2-arm64.dmg')
+    expect(svc.latestUrl()).toBe(TAG_URL)
+  })
+  it('Windows 取安装包；系统没有对应安装包时没有 download，只剩发布页', async () => {
+    const win = withPlatform({ os: 'win32', arch: 'x64' })
+    expect((await win.svc.check()).download?.name).toBe('StudyWord-0.2.2-win-x64-setup.exe')
+    for (const p of [{ os: 'linux', arch: 'x64' }, { os: 'darwin', arch: 'x64' }, undefined]) {
+      const s = withPlatform(p)
+      const st = await s.svc.check()
+      expect(st.state).toBe('available')
+      expect('download' in st).toBe(false)
+      expect(s.svc.downloadUrl()).toBeNull()
+      expect(s.svc.latestUrl()).toBe(TAG_URL)
+    }
+  })
+  it('发布里没有对应文件（比如还在上传）：只给发布页，不报错', async () => {
+    const s = withPlatform(MAC)
+    s.serve(release({ assets: [] }))
+    const st = await s.svc.check()
+    expect(st.state).toBe('available')
+    expect(st.download).toBeUndefined()
+    expect(s.svc.downloadUrl()).toBeNull()
+  })
+  it('已是最新：没有 download，也没有下载地址；之后又发现新版本才有', async () => {
+    const s = withPlatform(MAC, '0.2.2')
+    const latest = await s.svc.check()
+    expect(latest.state).toBe('latest')
+    expect(latest.download).toBeUndefined()
+    expect(s.svc.downloadUrl()).toBeNull()
+    s.serve(release({ tag_name: 'v0.2.3', html_url: TAG_URL.replace('v0.2.2', 'v0.2.3'), assets: [asset('StudyWord-0.2.3-arm64.dmg', 117_000_000, 'v0.2.3')] }))
+    const next = await s.svc.check()
+    expect(next).toMatchObject({ state: 'available', latest: '0.2.3', download: { name: 'StudyWord-0.2.3-arm64.dmg' } })
+    expect(s.svc.downloadUrl()).toContain('/download/v0.2.3/StudyWord-0.2.3-arm64.dmg')
+  })
+  it('检查失败或正在检查时没有下载地址（和发布页一样）', async () => {
+    const s = withPlatform(MAC)
+    await s.svc.check()
+    s.serve('<html>junk</html>')
+    const p = s.svc.check()
+    expect(s.svc.downloadUrl()).toBeNull()
+    expect((await p).state).toBe('error')
+    expect(s.svc.downloadUrl()).toBeNull()
   })
 })

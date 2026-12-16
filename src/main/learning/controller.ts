@@ -39,6 +39,7 @@ export class FloatController {
   private media = false
   private overlay: Overlay | null = null
   private notice: string | null = null
+  private update: string | null = null
   private lastRating: Rating | null = null
   private seq = 0
   /** 当前词开始计时的时间；到点与否按“现在的间隔设置”判断，改了间隔立刻生效 */
@@ -134,6 +135,12 @@ export class FloatController {
     this.emitState()
   }
 
+  /** 有新版本时给它的版本号（不带 v），没有就传 null；浮窗和托盘据此提示 */
+  setUpdate(version: string | null): void {
+    if (version === this.update) return
+    this.update = version
+    this.emitState()
+  }
   cycleExample(): void {
     const n = this.currentWord()?.examples?.length ?? 0
     if (n > 1) {
@@ -195,6 +202,7 @@ export class FloatController {
       sentenceRate: s.sentenceRate,
       look: { floatScale: s.floatScale, floatOpacity: s.floatOpacity, floatBg: s.floatBg, floatFg: s.floatFg },
       notice: this.notice,
+      update: this.update,
       lastRating: this.lastRating,
       seq: this.seq
     }

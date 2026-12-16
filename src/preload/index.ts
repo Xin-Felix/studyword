@@ -26,7 +26,8 @@ const api: Api = {
     dragStart: (x, y) => send(CH.floatDragStart, x, y),
     dragMove: (x, y) => send(CH.floatDragMove, x, y),
     dragEnd: () => send(CH.floatDragEnd),
-    openSettings: () => send(CH.openSettings)
+    openSettings: () => send(CH.openSettings),
+    openUpdate: () => send(CH.floatOpenUpdate)
   },
   settings: {
     getSettings: () => call(CH.settingsGet),

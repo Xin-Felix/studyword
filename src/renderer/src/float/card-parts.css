@@ -43,6 +43,10 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .notice { margin: 8px 0 0; color: var(--warn); font-size: 12px; }
 .notice .link { margin-left: 8px; }
 .notice-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.update { margin: 8px 0 0; color: var(--accent); font-size: 12px; }
+.update .link { margin-left: 8px; }
+.update-dot { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.update .update-dot { margin-right: 6px; vertical-align: 1px; }
 
 .message { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
 .message-text { flex: 1; min-width: 0; color: var(--muted); font-size: 13.5px; }

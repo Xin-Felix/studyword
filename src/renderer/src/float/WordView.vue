@@ -8,7 +8,7 @@ import CollapsedRow from './CollapsedRow.vue'
 import ExpandedCard from './ExpandedCard.vue'
 
 const props = defineProps<{ state: FloatState; word: Word }>()
-defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: Rating]; next: []; cycle: []; pin: []; login: [] }>()
+defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: Rating]; next: []; cycle: []; pin: []; login: []; openUpdate: [] }>()
 
 const ipa = computed(() => {
   const w = props.word
@@ -29,6 +29,7 @@ const ipa = computed(() => {
     @cycle="$emit('cycle')"
     @pin="$emit('pin')"
     @login="$emit('login')"
+    @open-update="$emit('openUpdate')"
   />
   <CollapsedRow v-else :state="state" :word="word" :ipa="ipa" />
 </template>

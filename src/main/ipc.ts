@@ -14,6 +14,8 @@ export interface IpcContext {
   float: () => FloatWindow
   settingsWin: SettingsWindow
   openSettings(): void
+  /** 有新版本时打开适合这台电脑的安装包下载（没有就是发布页），没有新版本什么也不做 */
+  openUpdate(): void
   loginWithWindow(): Promise<LoginResult>
   loginWithToken(text: string): Promise<LoginResult>
   logout(): Promise<AuthStatus>
@@ -63,6 +65,8 @@ export function registerIpc(ctx: IpcContext): () => void {
   on(CH.floatDragStart, fromFloat, (x, y) => num(x) !== null && num(y) !== null && ctx.float().dragStart(x as number, y as number))
   on(CH.floatDragMove, fromFloat, (x, y) => num(x) !== null && num(y) !== null && ctx.float().dragMove(x as number, y as number))
   on(CH.floatDragEnd, fromFloat, () => ctx.float().dragEnd())
+  // 浮窗上的“有新版本”：下载地址只由主进程决定，页面传不进任何网址
+  on(CH.floatOpenUpdate, fromFloat, () => ctx.openUpdate())
   // 设置页和浮窗都可以打开设置
   on(CH.openSettings, (e) => fromFloat(e) || fromSettings(e), () => ctx.openSettings())
 
@@ -94,7 +98,7 @@ export function registerIpc(ctx: IpcContext): () => void {
   handle<UpdateStatus>(CH.updateGet, fromSettings, () => updates.getStatus())
   handle<UpdateStatus>(CH.updateCheck, fromSettings, () => updates.check())
   handle<void>(CH.openLink, fromSettings, (key) => {
-    const url = resolveLink(key, updates.latestUrl())
+    const url = resolveLink(key, updates.latestUrl(), updates.downloadUrl())
     if (!url) throw new Error('不认识的链接')
     return ctx.openExternal(url)
   })

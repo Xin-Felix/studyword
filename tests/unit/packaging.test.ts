@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { trayIconFile } from '../../src/main/shell/tray-icon'
+import { installerName } from '../../src/main/update/release'
 
 const root = join(__dirname, '../..')
 const file = (rel: string): string => join(root, rel)
@@ -99,5 +100,21 @@ describe('Windows 打包脚本', () => {
   it('build-win.bat 只含 ASCII：cmd 按系统代码页读文件，非 ASCII 字符可能被错误解析', () => {
     const bat = readFileSync(file('scripts/build-win.bat'))
     expect(bat.every((b) => b < 0x80)).toBe(true)
+  })
+})
+describe('更新提示里“直接下载”挑的文件名，要和打包配置产出的一致', () => {
+  const fill = (tpl: string, ext: string): string => tpl.replace('${version}', '0.2.4').replace('${ext}', ext)
+  it('Windows：nsis 的 artifactName 就是 StudyWord-<版本>-win-x64-setup.exe', () => {
+    const tpl = /^nsis:[\s\S]*?^\s+artifactName:\s*(\S+)/m.exec(builderConfig)?.[1]
+    expect(tpl).toBeTruthy()
+    expect(installerName('0.2.4', { os: 'win32', arch: 'x64' })).toBe(fill(tpl!, 'exe'))
+  })
+  it('macOS：dmg 只出 arm64，没有自定义文件名，所以是默认的 <产品名>-<版本>-arm64.dmg', () => {
+    const product = /^productName:\s*(\S+)/m.exec(builderConfig)?.[1]
+    const mac = /^mac:[\s\S]*?(?=^\S)/m.exec(builderConfig)?.[0] ?? ''
+    expect(mac).toMatch(/target:\s*dmg\s+arch:\s*arm64/)
+    expect(mac).not.toContain('artifactName')
+    expect(/^dmg:[\s\S]*?(?=^\S)/m.exec(builderConfig)?.[0] ?? '').not.toContain('artifactName')
+    expect(installerName('0.2.4', { os: 'darwin', arch: 'arm64' })).toBe(`${product}-0.2.4-arm64.dmg`)
   })
 })

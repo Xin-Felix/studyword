@@ -17,6 +17,7 @@ export const CH = {
   floatDragStart: 'float:drag-start',
   floatDragMove: 'float:drag-move',
   floatDragEnd: 'float:drag-end',
+  floatOpenUpdate: 'float:open-update',
   openSettings: 'app:open-settings',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
@@ -61,6 +62,8 @@ export interface FloatApi {
   dragMove(screenX: number, screenY: number): void
   dragEnd(): void
   openSettings(): void
+  /** 有新版本时点“下载”：主进程自己决定打开哪个地址 */
+  openUpdate(): void
 }
 
 export interface LoginResult extends AuthStatus {

@@ -88,8 +88,17 @@ export async function boot(): Promise<AppHandle> {
   const { settings, words, progress, auth, sync, writeback, controller } = services
   const updates = createUpdateService({
     enabled: () => settings.get().autoCheckUpdate,
-    onStatus: (s) => settingsWin.send(CH.updateChanged, s)
+    onStatus: (s) => {
+      settingsWin.send(CH.updateChanged, s)
+      // 浮窗和托盘的提示只在“有新版本”和“已是最新”之间切换；检查中、出错时保持原样，免得提示一闪一闪
+      if (s.state === 'available') controller.setUpdate(s.latest ?? null)
+      else if (s.state === 'latest') controller.setUpdate(null)
+    }
   })
+  const openUpdate = (): void => {
+    const url = updates.downloadUrl() ?? updates.latestUrl()
+    if (url) void openExternal(url)
+  }
 
   const updateOverlay = (): void => {
     const a = auth.getStatus()
@@ -119,7 +128,8 @@ export async function boot(): Promise<AppHandle> {
       userPaused: reasons.includes('user'),
       stats: progress.statsFor(Date.now()),
       auth: auth.getStatus().state,
-      notice: computeNotice(auth.getStatus(), words.count())
+      notice: computeNotice(auth.getStatus(), words.count()),
+      update: controller.getState().update
     })
   }
 
@@ -184,7 +194,7 @@ export async function boot(): Promise<AppHandle> {
   const toggleVisible = (): void => void settings.update({ visible: !settings.get().visible })
 
   const disposeIpc = registerIpc({
-    services, float: () => float, settingsWin, openSettings: () => settingsWin.open(),
+    services, float: () => float, settingsWin, openSettings: () => settingsWin.open(), openUpdate,
     updates, openExternal,
     loginWithWindow, loginWithToken, logout, startSync, resetPosition, stats
   })
@@ -224,6 +234,7 @@ export async function boot(): Promise<AppHandle> {
     next: () => controller.next(),
     openSettings: () => settingsWin.open(),
     syncNow: () => void startSync('book'),
+    openUpdate,
     quit: () => app.quit()
   })
   const failed = registerShortcuts({

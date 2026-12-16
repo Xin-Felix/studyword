@@ -9,7 +9,7 @@ import { splitHighlight } from '../lib/highlight'
 import SpeakerIcon from './SpeakerIcon.vue'
 
 const props = defineProps<{ state: FloatState; word: Word; ipa: string }>()
-defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: Rating]; next: []; cycle: []; pin: []; login: [] }>()
+defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: Rating]; next: []; cycle: []; pin: []; login: []; openUpdate: [] }>()
 
 const example = computed(() => props.word.examples?.[props.state.exampleIndex] ?? null)
 const segments = computed(() => (example.value ? splitHighlight(example.value.en) : []))
@@ -46,6 +46,7 @@ const RATINGS: { key: Rating; label: string }[] = [
     </div>
     <p v-if="word.freq" class="freq">{{ freqText(word.freq) }}</p>
     <p v-if="state.notice" class="notice">⚠ {{ state.notice }}<button class="link" data-nodrag @click="$emit('login')">去登录</button></p>
+    <p v-if="state.update" class="update"><span class="update-dot" />有新版本 v{{ state.update }}<button class="link" data-nodrag @click="$emit('openUpdate')">下载</button></p>
     <div class="actions">
       <button v-for="r in RATINGS" :key="r.key" class="btn" :class="r.key" data-nodrag @click="$emit('rate', r.key)">{{ r.label }}</button>
       <span class="spacer" />

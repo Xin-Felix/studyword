@@ -16,6 +16,7 @@ export function createUpdateService(deps: { enabled: () => boolean; onStatus: (s
     currentVersion: app.getVersion(),
     fetch: (url, init) => net.fetch(url, init),
     apiUrl,
+    platform: { os: process.platform, arch: process.arch },
     enabled: () => !quiet && deps.enabled(),
     onStatus: deps.onStatus,
     log: (msg, e) => console.warn(`[update] ${msg}`, e)

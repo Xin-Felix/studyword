@@ -9,6 +9,8 @@ export interface TrayActions {
   next(): void
   openSettings(): void
   syncNow(): void
+  /** 点“有新版本”：打开适合这台电脑的安装包下载（没有就是发布页） */
+  openUpdate(): void
   quit(): void
 }
 
@@ -19,6 +21,8 @@ export interface TrayInfo {
   stats: DayStats
   auth: AuthStatus['state']
   notice: string | null
+  /** 有新版本时是它的版本号（不带 v），没有为 null */
+  update: string | null
 }
 
 /** 菜单栏图标和菜单。macOS 的模板图片会自动适配深浅色菜单栏。 */
@@ -43,6 +47,7 @@ export class AppTray {
       { type: 'separator' },
       ...(info.pauseNote ? [{ label: info.pauseNote, enabled: false } as const] : []),
       ...(info.notice ? [{ label: `⚠ ${info.notice}，点这里重新登录`, click: a.openSettings } as const] : []),
+      ...(info.update ? [{ label: `有新版本 v${info.update}，点这里下载`, click: a.openUpdate } as const] : []),
       { label: `今日：看了 ${s.shown} 个 · 认识 ${s.known} · 模糊 ${s.vague} · 不认识 ${s.unknown}`, enabled: false },
       { type: 'separator' },
       { label: '同步词库', enabled: loggedIn, click: a.syncNow },

@@ -39,6 +39,7 @@ const next = (): void => window.api.float.next()
 const cycle = (): void => window.api.float.cycleExample()
 const pin = (): void => window.api.float.togglePin()
 const login = (): void => window.api.float.openSettings()
+const openUpdate = (): void => window.api.float.openUpdate()
 
 // 换词时先停掉上一个词的发音；自动发音的播放请求在状态之后到达
 watch(() => state.value?.seq, stopAudio)
@@ -97,6 +98,7 @@ onBeforeUnmount(() => {
       @cycle="cycle"
       @pin="pin"
       @login="login"
+      @open-update="openUpdate"
     />
     <MessageView v-else-if="state" :state="state" />
     <span v-if="state?.lastRating" :key="state.seq" class="flash" :class="flash">{{ FLASH_TEXT[state.lastRating] }}</span>

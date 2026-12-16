@@ -27,3 +27,13 @@ export function checkedAtText(t: number): string {
 export function publishedText(t: number | undefined): string {
   return t && t > 0 ? `发布于 ${new Date(t).toLocaleDateString('zh-CN')}` : ''
 }
+/** 文件大小：“112 MB”。GitHub 发布页也是按 1024 换算、写 MB */
+export function sizeText(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return ''
+  return bytes >= 1024 * 1024 ? `${Math.round(bytes / 1024 / 1024)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+/** “StudyWord-0.2.4-arm64.dmg（112 MB）”；不知道大小就只写文件名 */
+export function downloadText(d: { name: string; size: number }): string {
+  const size = sizeText(d.size)
+  return size ? `${d.name}（${size}）` : d.name
+}

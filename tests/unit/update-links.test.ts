@@ -24,3 +24,15 @@ describe('resolveLink：设置页只能按名字打开预设的链接', () => {
     }
   })
 })
+describe('resolveLink：download（适合这台电脑的安装包）', () => {
+  const DMG = 'https://github.com/Xin-Felix/studyword/releases/download/v0.2.2/StudyWord-0.2.2-arm64.dmg'
+  it('有安装包地址就用它；没有就退回发布页，再没有就退回兜底的最新发布页', () => {
+    expect(resolveLink('download', TAG_URL, DMG)).toBe(DMG)
+    expect(resolveLink('download', TAG_URL, null)).toBe(TAG_URL)
+    expect(resolveLink('download', TAG_URL)).toBe(TAG_URL)
+    expect(resolveLink('download', null, null)).toBe(LATEST_RELEASE_URL)
+  })
+  it('只有“download”这个名字才走安装包地址，别的名字不会拿到它', () => {
+    for (const key of ['latest', 'repo', 'Download', 'downloads', ' download']) expect(resolveLink(key, TAG_URL, DMG), key).not.toBe(DMG)
+  })
+})

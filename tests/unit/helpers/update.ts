@@ -13,3 +13,16 @@ export const release = (over: Record<string, unknown> = {}) => ({
 
 export const reply = (body: unknown, status = 200): Response =>
   new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })
+/** 发布里的一个文件，地址、名字和接口返回的格式一致（内容自编） */
+export const asset = (name: string, size = 117_000_000, tag = 'v0.2.2') => ({
+  name,
+  size,
+  content_type: 'application/octet-stream',
+  browser_download_url: `https://github.com/Xin-Felix/studyword/releases/download/${tag}/${name}`
+})
+/** 0.2.2 这个发布实际会有的三个文件 */
+export const assets022 = () => [
+  asset('StudyWord-0.2.2-arm64.dmg', 117_921_892),
+  asset('StudyWord-0.2.2-win-x64-setup.exe', 113_455_244),
+  asset('StudyWord-0.2.2-win-x64.zip', 142_875_191)
+]

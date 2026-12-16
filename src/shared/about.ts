@@ -27,5 +27,7 @@ export const LATEST_RELEASE_URL = `${repoUrl}/releases/latest`
 /** 发布页地址的固定前缀，接口返回的地址必须以它开头才会被打开 */
 export const RELEASE_URL_PREFIX = `${repoUrl}/releases/`
 
-/** `latest` 指“有新版本时，那个发布的页面” */
-export type LinkKey = keyof typeof LINK_URLS | 'latest'
+/** 发布里安装包的下载地址的固定前缀，接口返回的地址必须以它开头才会被打开 */
+export const RELEASE_DOWNLOAD_PREFIX = `${repoUrl}/releases/download/`
+/** `latest` 指“有新版本时，那个发布的页面”；`download` 指“适合这台电脑的安装包”（没有就退回发布页） */
+export type LinkKey = keyof typeof LINK_URLS | 'latest' | 'download'

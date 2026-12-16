@@ -124,6 +124,22 @@ describe('FloatController', () => {
     ctl.setHover(false)
     expect(last().expanded).toBe(false)
   })
+  it('有新版本：状态里带版本号，没有就是 null；没变化时不重复推送；评分、换词不影响它', () => {
+    const { ctl, last, states } = setup()
+    ctl.start()
+    expect(last().update).toBeNull()
+    ctl.setUpdate('0.2.4')
+    expect(last().update).toBe('0.2.4')
+    const n = states.length
+    ctl.setUpdate('0.2.4')
+    expect(states).toHaveLength(n)
+    ctl.rate('known')
+    expect(last().update).toBe('0.2.4')
+    ctl.next()
+    expect(last().update).toBe('0.2.4')
+    ctl.setUpdate(null)
+    expect(last().update).toBeNull()
+  })
   it('评分记到本地之后通知 onRated（给词和评分），没有当前词或被遮罩时不通知', () => {
     const seen: string[] = []
     const { ctl, last, progress } = setup({ onRated: (id, r) => seen.push(`${id}:${r}:${progress.get(id)?.rated}`) })

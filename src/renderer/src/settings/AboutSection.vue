@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ABOUT, type LinkKey } from '../../../shared/about'
 import type { Settings } from '../../../shared/settings'
 import type { UpdateStatus } from '../../../shared/state'
-import { checkedAtText, describeUpdate, publishedText } from '../lib/update-text'
+import { checkedAtText, describeUpdate, downloadText, publishedText } from '../lib/update-text'
 
 const props = defineProps<{ settings: Settings; update: UpdateStatus }>()
 const emit = defineEmits<{ patch: [p: Partial<Settings>]; check: [] }>()
@@ -54,9 +54,14 @@ const checked = (e: Event): boolean => (e.target as HTMLInputElement).checked
     </div>
     <div class="status-row">
       <p class="status" aria-live="polite"><span class="dot" :class="line.tone" />{{ line.text }}</p>
-      <button v-if="update.state === 'available'" class="primary" @click="open('latest')">前往下载</button>
+      <button v-if="update.state === 'available' && !update.download" class="primary" @click="open('latest')">前往下载</button>
+      <span v-else-if="update.state === 'available' && update.download" class="inline-actions">
+        <button class="link" @click="open('latest')">发布页</button>
+        <button class="primary" @click="open('download')">下载安装包</button>
+      </span>
     </div>
     <template v-if="update.state === 'available'">
+      <p v-if="update.download" class="muted">适合这台电脑的安装包：{{ downloadText(update.download) }}</p>
       <p class="muted">{{ publishedText(update.publishedAt) }}　下载新版后覆盖安装即可，词库和学习记录会保留。</p>
       <details v-if="update.notes" class="fold">
         <summary>更新内容</summary>

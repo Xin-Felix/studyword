@@ -1,4 +1,4 @@
-import { ABOUT, LATEST_RELEASE_URL, RELEASE_URL_PREFIX } from '../../shared/about'
+import { ABOUT, LATEST_RELEASE_URL, RELEASE_DOWNLOAD_PREFIX, RELEASE_URL_PREFIX } from '../../shared/about'
 import { formatVersion, parseVersion } from './version'
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>
@@ -14,6 +14,16 @@ export interface LatestRelease {
   notes: string
   /** 发布时间（毫秒），读不到为 0 */
   publishedAt: number
+  /** 发布里的文件。只收下载地址确实在本项目这个发布下的；一个也没有时不带这个字段 */
+  assets?: ReleaseAsset[]
+}
+/** 发布里的一个文件（安装包） */
+export interface ReleaseAsset {
+  name: string
+  /** 下载地址，一定是本项目这个发布下的这个文件 */
+  url: string
+  /** 字节数 */
+  size: number
 }
 
 export const LATEST_API_URL = `https://api.github.com/repos/${ABOUT.repo}/releases/latest`
@@ -65,11 +75,13 @@ export function parseRelease(body: unknown): LatestRelease {
   const v = parseVersion(o.tag_name)
   if (!v) throw new UpdateCheckError(`发布的版本号“${o.tag_name.slice(0, 30)}”格式不认识`)
   const published = typeof o.published_at === 'string' ? Date.parse(o.published_at) : NaN
+  const assets = parseAssets(o.assets, o.tag_name)
   return {
     version: formatVersion(v),
     url: safeReleaseUrl(o.html_url),
     notes: tidyNotes(o.body),
-    publishedAt: Number.isFinite(published) ? published : 0
+    publishedAt: Number.isFinite(published) ? published : 0,
+    ...(assets.length > 0 ? { assets } : {})
   }
 }
 
@@ -102,4 +114,56 @@ export function tidyNotes(raw: unknown, max = 800): string {
     .replace(/\n{3,}/g, '\n\n')
     .trim()
   return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text
+}
+
+const MAX_ASSETS = 50
+/**
+ * 发布里的文件列表，同样当作不可信的输入：名字和大小要合理，下载地址必须正好是
+ * 本项目这个发布（tag）下、同名的那个文件，别的一律丢掉。
+ */
+export function parseAssets(raw: unknown, tag: string): ReleaseAsset[] {
+  if (!Array.isArray(raw)) return []
+  const out: ReleaseAsset[] = []
+  for (const item of raw.slice(0, MAX_ASSETS)) {
+    const a = item as Record<string, unknown> | null
+    if (typeof a !== 'object' || a === null) continue
+    const { name, size, browser_download_url: url } = a
+    if (typeof name !== 'string' || name.length === 0 || name.length > 200 || name.includes('/')) continue
+    if (typeof size !== 'number' || !Number.isFinite(size) || size < 0) continue
+    const safe = safeAssetUrl(url, tag, name)
+    if (safe) out.push({ name, url: safe, size })
+  }
+  return out
+}
+/** 下载地址必须是 https://github.com/<本项目>/releases/download/<tag>/<文件名>，一个字符都不能多（查询串、片段都不行） */
+export function safeAssetUrl(raw: unknown, tag: string, name: string): string | null {
+  if (typeof raw !== 'string') return null
+  try {
+    const expected = new URL(`${RELEASE_DOWNLOAD_PREFIX}${encodeURIComponent(tag)}/${encodeURIComponent(name)}`)
+    const u = new URL(raw)
+    return u.href === expected.href ? u.href : null
+  } catch {
+    return null
+  }
+}
+export interface Platform {
+  /** process.platform */
+  os: string
+  /** process.arch */
+  arch: string
+}
+/**
+ * 这台电脑该下的安装包的文件名，没有适合的返回 null。
+ * 命名来自 electron-builder.yml（有单元测试对着，改了配置这里没跟上会报出来）：
+ * macOS 只发 Apple 芯片的 dmg；Windows 发 x64 安装包，ARM 版 Windows 靠系统自带的转译运行它。
+ */
+export function installerName(version: string, p: Platform): string | null {
+  if (p.os === 'darwin' && p.arch === 'arm64') return `${ABOUT.name}-${version}-arm64.dmg`
+  if (p.os === 'win32' && (p.arch === 'x64' || p.arch === 'arm64')) return `${ABOUT.name}-${version}-win-x64-setup.exe`
+  return null
+}
+/** 在这个发布的文件里找适合这台电脑的安装包；只认文件名和发布版本号完全对得上的那个 */
+export function pickInstaller(r: Pick<LatestRelease, 'version' | 'assets'>, p: Platform): ReleaseAsset | null {
+  const want = installerName(r.version, p)
+  return want ? (r.assets?.find((a) => a.name === want) ?? null) : null
 }
