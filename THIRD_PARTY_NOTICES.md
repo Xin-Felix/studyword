@@ -45,6 +45,39 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## ECDICT（内置词表的数据来源）
+
+“本地词库”里“词书市场”的六本内置词表（四级、六级、考研、雅思、托福、GRE）的单词和分类标签，
+提取自 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT 许可证）。只取了它的 `word` 和 `tag`
+两列，不包含 ECDICT 自己的中文释义、音标、例句——这些内容仍由应用已有的在线查词（有道词典网页端
+接口，非官方）按需在本机补全，不随安装包分发 ECDICT 的词典内容本身。提取脚本是
+`scripts/generate-builtin-wordlists.py`，生成结果提交在 `src/main/local/builtin-wordlists.json`，
+随安装包一起分发。
+
+```
+MIT License
+
+Copyright (c) 2025 Linwei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## 说明
 
 - 开发和构建用到的工具（electron-vite、Vite、TypeScript、Vitest、electron-builder 等）不会进入安装包，这里不列出。
