@@ -44,7 +44,7 @@ npm run dist         # 打 dmg 到 dist/（Apple 芯片）
 
 ## 测试
 
-- `npm test`：单元测试，不联网，300 多个用例。覆盖解码器、接口客户端、字段映射、同步、写回扇贝的快照和失败处理、请求量、轮播控制器、复习调度、存储、登录、浮窗外观、检查更新、打包脚本等。
+- `npm test`：单元测试，不联网，400 多个用例。覆盖解码器、接口客户端、字段映射、同步、写回扇贝的快照和失败处理、请求量、轮播控制器、复习调度、存储、登录、浮窗外观、检查更新、本地词库的导入和在线查词、打包脚本等。
 - `npm run smoke`：连真实扇贝接口的只读冒烟测试，需要环境变量 `SHANBAY_AUTH_TOKEN`。
 - `tests/e2e/`：端到端检查，用真实的 Electron 应用，说明见 [tests/e2e/README.md](tests/e2e/README.md)。仅限 macOS。
 
@@ -91,11 +91,13 @@ src/main/
   shanbay/      扇贝接口：解码器、HTTP（限速、重试、412 唤醒）、字段映射、写回用的快照（snapshot.ts）
   sync/         同步：学过的词、今日列表（新词和复习）、后台补例句；写回扇贝（writeback.ts）
   learning/     轮播控制器、复习调度、词池、环境监测（空闲、视频/演示）
-  store/        本地存储：词库（按书分区）、学习进度、设置、待写回扇贝的评分，原子写入
+  store/        本地存储：词库（按书分区）、学习进度、设置、待写回扇贝的评分，原子写入；local-words-store.ts 是本地词库单独的一份，同样格式、独立文件
   auth/         登录：令牌解析和加密存储、内嵌登录窗口
   windows/      浮窗（置顶、不抢焦点、可拖动）、设置窗口、几何计算
   shell/        托盘、全局快捷键、应用菜单
   update/       检查更新：读 GitHub 最新发布、比较版本号、定时检查、设置页链接白名单
+  lookup/       本地词库的在线查词：读有道查词接口的返回（youdao.ts），限速、按需补足、出错退避（lookup-service.ts）
+  local/        本地词库的增删查（library.ts）和导入/删除/重试之后要联动的东西，比如选中新词书、叫醒查词服务（local-ops.ts）
 src/preload/    渲染进程能调用的接口白名单
 src/renderer/   浮窗和设置页（Vue 3）
 tests/          unit（单元）、live（真实接口，只读）、e2e（端到端）、fixtures
@@ -114,9 +116,10 @@ tests/          unit（单元）、live（真实接口，只读）、e2e（端�
 - **今日列表包含还没学的新词**：`today_learning_items` 的 `NEW` 类型是今天排给用户的新词，它们不在 `learning_items` 里（熟悉度记为 0），所以本机词库 = 学过的词 + 今日新词，默认词池也包含它们。
 - **HTTP 412**：扇贝在准备某本书或某天的数据时返回 412，需要先请求一次 `learning/statuses` 唤醒，再每 500 毫秒重试，和网页端一致。唤醒请求必须在同一个限流槽里直接发出，不能再排进队列（会死锁）。
 - **检查更新只检查，不下载不安装**：向 GitHub 的 `releases/latest` 发一个不带账号信息的 GET（走 Electron 的网络层，和系统代理一致）。接口返回的内容当作不可信输入：版本号要能解析，发布页地址必须在本项目仓库的 `releases/` 下，否则换成固定的兜底地址。“下载安装包”按钮只是让系统浏览器打开安装包的地址：文件名按系统和版本号推出来（`src/main/update/release.ts` 的 `installerName`，有单元测试对着 `electron-builder.yml`，改了产物命名要一起改），发布里文件的地址必须正好是 `releases/download/<tag>/<文件名>`，页面只拿到文件名和大小，地址只在主进程里。设置页只能按名字（`LINK_URLS` 里的键）打开预设链接，网址只在主进程里查表，页面没法让应用打开任意地址。要改仓库地址或制作人信息，改 `src/shared/about.ts`。
+- **本地词库：只读在线查词，没有内置词库**：用户只提供单词（粘贴或导入文本，`src/shared/wordlist.ts` 解析，只收字母/撇号/连字符/空格，带编号和释义的单词本也只取英文词），释义、音标、例句、发音全部来自有道词典网页端的接口（非官方，`src/main/lookup/youdao.ts`），这份返回当作不可信输入逐项校验和清洗（去标签、限长、发音地址必须是有道自己的域名）。`LookupService`（`lookup-service.ts`）一次只查一个词、至少间隔 600ms，只保证有 30~50 个“查到了、还没在浮窗上出现过”的词备着（不会一口气查完整本词书），出错指数退避（30 秒起、翻倍、最多 10 分钟），连续 5 个词读不懂就停下（多半是接口格式变了）并提示用户。`LocalWordsStore` 和扇贝那一路的 `WordsStore` 是同一种文件格式但完全独立的文件和实例（`local-words.json`），词 id 固定以 `local:` 开头，词书 id 以 `local-` 开头，互不影响；评分（`services.ts` 里判断 `isLocalWordId`）只留在本机，不会进扇贝的写回发件箱。`FloatController` 在本地词库模式下只从“已经查到”的词里选、词池永远是整本书（`poolKind`/`isReady` 两个可选依赖，不传就是原来扇贝模式的行为）。
 - **只读渲染进程**：渲染进程只能通过 `src/preload` 暴露的白名单接口和主进程通信，主进程每个处理函数都校验来源窗口和参数。
 - **浮窗大小是 CSS `transform: scale`**：渲染端把卡片按 `--scale` 缩放（布局尺寸不变），主进程按同一个比例换算窗口宽高（`FloatWindow.setScale`，窗口朝屏幕中间长，见 `geometry.ts` 的 `rescaledBounds`），渲染端上报的是缩放后的视觉高度（`getBoundingClientRect`）。`html, body` 必须和窗口一样高（`appearance.css`），否则 body 的 `overflow: hidden` 会按没缩放的布局高度，把放大的部分裁掉。透明度和颜色只改卡片上的 CSS 变量，换算在 `src/shared/appearance.ts`（纯函数，有单元测试）。
-- **设置页是标签页**：`SettingsApp.vue` 里五个面板用 `v-show` 切换（切走再切回来，没写完的 token、没点完的确认面板都还在），标签栏是 `TabBar.vue`，键盘操作在 `lib/tabs.ts`。页面高度用 `height: 100vh`，不能写 `100%`：Vue 的挂载点 `#app` 没有高度，百分比会退化成自动高度，窗口变小时内容区就不会自己滚动。新增设置项请放进合适的一页，每一页在默认窗口下都不要超过一屏，`tests/e2e/probe-settings-tabs.mjs` 会检查。
+- **设置页是标签页**：`SettingsApp.vue` 里七个面板用 `v-show` 切换（切走再切回来，没写完的 token、没点完的确认面板都还在），标签栏是 `TabBar.vue`，键盘操作在 `lib/tabs.ts`。页面高度用 `height: 100vh`，不能写 `100%`：Vue 的挂载点 `#app` 没有高度，百分比会退化成自动高度，窗口变小时内容区就不会自己滚动。新增设置项请放进合适的一页，每一页在默认窗口下都不要超过一屏，`tests/e2e/probe-settings-tabs.mjs` 会检查。
 
 ## 发布（维护者）
 

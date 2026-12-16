@@ -57,8 +57,14 @@ const demo = (settings = {}) => ({
   stats: { today: { shown: 48, known: 31, vague: 9, unknown: 8 }, boxes: [5, 8, 12, 17, 14, 9], totalWords: 320, poolSize: 96 },
   writeback: { pending: 0, todayWords: 0, lastAt: 0 },
   update: { state: 'latest', current: VERSION, latest: VERSION, publishedAt: NOW - 2 * DAY, checkedAt: NOW - 3 * MIN },
-  library: { books: [] },
-  lookup: { state: 'off', ready: 0, missing: 0, pending: 0 }
+  library: {
+    // 两本都是自己导入的：内置词库还没做，示例数据不能暗示有这个功能
+    books: [
+      { id: 'local-mine-1', name: '我的词库', origin: 'mine', total: 86, ready: 52, missing: 4, pending: 30 },
+      { id: 'local-mine-2', name: '雅思词汇', origin: 'mine', total: 120, ready: 120, missing: 0, pending: 0 }
+    ]
+  },
+  lookup: { state: 'idle', ready: 52, missing: 4, pending: 30 }
 })
 
 // 在页面里运行：用桩代替预加载脚本提供的 window.api，并固定 Date.now
@@ -95,6 +101,7 @@ const FLOAT_SHOTS = [
 // 设置页一次只显示一个标签页，一页一张图（id 和 SettingsApp.vue 里的 TABS 一致）
 const SETTINGS_SHOTS = [
   { tab: 'account', file: 'settings-account.png', settings: {} },
+  { tab: 'library', file: 'settings-library.png', settings: { source: 'local', localBookId: 'local-mine-1' } },
   { tab: 'study', file: 'settings-study.png', settings: {} },
   { tab: 'look', file: 'settings-look.png', settings: CUSTOM_LOOK },
   { tab: 'behavior', file: 'settings-behavior.png', settings: {} },
