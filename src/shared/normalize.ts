@@ -23,6 +23,8 @@ const position = (v: unknown): Settings['position'] => {
   return null
 }
 
+/** 本地词书 id：local- 开头，只含字母数字和连字符；别的写法一律当没选 */
+const bookId = (v: unknown): string | null => (typeof v === 'string' && /^local-[a-z0-9-]{1,60}$/.test(v) ? v : null)
 /** 把任意输入整理成合法设置：缺的补默认值，越界的夹回范围 */
 export function normalizeSettings(input: Partial<Record<keyof Settings, unknown>>): Settings {
   const d = DEFAULT_SETTINGS
@@ -46,6 +48,9 @@ export function normalizeSettings(input: Partial<Record<keyof Settings, unknown>
     floatOpacity: round2(clamp(input.floatOpacity, FLOAT_OPACITY_RANGE.min, FLOAT_OPACITY_RANGE.max, d.floatOpacity)),
     floatBg: hexColor(input.floatBg),
     floatFg: hexColor(input.floatFg),
-    autoCheckUpdate: bool(input.autoCheckUpdate, d.autoCheckUpdate)
+    autoCheckUpdate: bool(input.autoCheckUpdate, d.autoCheckUpdate),
+    source: pick(input.source, ['shanbay', 'local'], d.source),
+    localBookId: bookId(input.localBookId),
+    onlineLookup: bool(input.onlineLookup, d.onlineLookup)
   }
 }

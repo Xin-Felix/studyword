@@ -1,5 +1,5 @@
 import type { Progress, Rating } from '../../shared/progress'
-import type { Settings } from '../../shared/settings'
+import type { PoolKind, Settings } from '../../shared/settings'
 import type { FloatState, FloatView, PauseReason } from '../../shared/state'
 import type { Word } from '../../shared/words'
 import { pickNext } from './picker'
@@ -25,6 +25,10 @@ export interface ControllerDeps {
   onRated?: (id: string, rating: Rating) => void
   now?: () => number
   random?: () => number
+  /** 返回非空就用它当词池，不看设置里的“今日列表/整本书”。本地词库模式永远用整本书 */
+  poolKind?: () => PoolKind | null
+  /** 只让返回 true 的词进入轮播。本地词库里还没在线查到释义的词不能出现在浮窗里 */
+  isReady?: (w: Word) => boolean
 }
 
 /** 管“现在显示哪个词、什么时候换、哪些情况下暂停”。不碰 Electron，也不自带定时器，由外部每秒调一次 tick()。 */
@@ -65,12 +69,13 @@ export class FloatController {
     if (this.overlay) return
     const { words, progress } = this.d
     const settings = this.d.settings.get()
-    const pool = buildPool({
-      kind: settings.pool,
+    const built = buildPool({
+      kind: this.d.poolKind?.() ?? settings.pool,
       all: words.all(),
       todayIds: progress.todayIds(),
       progress: (id) => progress.get(id)
     })
+    const pool = this.d.isReady ? built.filter(this.d.isReady) : built
     const now = this.now()
     const w = pickNext({
       words: pool,

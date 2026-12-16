@@ -16,7 +16,7 @@ const word = (id: string, extra: Partial<Word> = {}): Word => ({
   id, word: id, ipaUs: '', ipaUk: '', audioUs: '', audioUk: '', senses: [], familiarity: 3, unit: '', ...extra
 })
 
-function setup(opts: { words?: Word[]; settings?: Partial<Settings>; onRated?: (id: string, rating: Rating) => void } = {}) {
+function setup(opts: { words?: Word[]; settings?: Partial<Settings>; onRated?: (id: string, rating: Rating) => void; poolKind?: () => 'book' | 'today' | null; isReady?: (w: Word) => boolean } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'sw-ctl-'))
   const words = new WordsStore(new JsonFile(join(dir, 'w.json'), emptyWordsFile))
   words.setBook({ id: 'book', name: '测试书', dictionaryId: 'd', total: 3 })
@@ -27,7 +27,8 @@ function setup(opts: { words?: Word[]; settings?: Partial<Settings>; onRated?: (
   const onPlay = vi.fn()
   let now = T0
   const ctl = new FloatController({
-    settings, words, progress, onPlay, emit: (s) => states.push(s), now: () => now, random: () => 0.5, onRated: opts.onRated
+    settings, words, progress, onPlay, emit: (s) => states.push(s), now: () => now, random: () => 0.5, onRated: opts.onRated,
+    poolKind: opts.poolKind, isReady: opts.isReady
   })
   const last = (): FloatState => states[states.length - 1]
   const advance = (sec: number): void => { now += sec * 1000; ctl.tick() }
@@ -294,5 +295,48 @@ describe('FloatController', () => {
     expect(last().seq).toBe(1)
     ctl.refresh(true)
     expect(last().seq).toBe(2)
+  })
+})
+describe('FloatController：本地词库模式（只选查到了的词，池子永远是整本书）', () => {
+  const ready = (ids: string[]) => (w: Word) => ids.includes(w.id)
+  it('只从 isReady 的词里选；没查到的词不会出现', () => {
+    const { ctl, last } = setup({ isReady: ready(['b']) })
+    ctl.start()
+    expect(last().view).toBe('word')
+    expect(last().word!.id).toBe('b')
+    ctl.next()
+    expect(last().word!.id).toBe('b')
+  })
+  it('一个都没查到：显示“词池是空的”，之后有词查到了再 refresh(true) 就出词', () => {
+    const readyIds: string[] = []
+    const { ctl, last } = setup({ isReady: (w) => readyIds.includes(w.id) })
+    ctl.start()
+    expect(last().view).toBe('empty')
+    readyIds.push('c')
+    ctl.refresh(true)
+    expect(last()).toMatchObject({ view: 'word' })
+    expect(last().word!.id).toBe('c')
+  })
+  it('poolKind 指定 book 时，不看设置里的“今日列表”，也不被没有同步的今日列表挡住', () => {
+    const { ctl, last, progress } = setup({ settings: { pool: 'today' }, poolKind: () => 'book' })
+    // 今日列表里是一些不在这本书里的 id（比如扇贝那边的词）：按 today 来会把池子过滤空
+    progress.setToday('2026-12-16', ['sb-1', 'sb-2'], 0, 2)
+    ctl.start()
+    expect(last().view).toBe('word')
+    expect(['a', 'b', 'c']).toContain(last().word!.id)
+  })
+  it('不给 poolKind 和 isReady：和以前一样（扇贝模式的行为不变）', () => {
+    const { ctl, last, progress } = setup({ settings: { pool: 'today' } })
+    progress.setToday('2026-12-16', ['b'], 0, 1)
+    ctl.start()
+    expect(last().word!.id).toBe('b')
+  })
+  it('评分、固定、换词这些照常；评分不会因为 isReady 而选到没查到的词', () => {
+    const { ctl, last } = setup({ isReady: ready(['a', 'c']) })
+    ctl.start()
+    for (let i = 0; i < 6; i++) {
+      ctl.rate('known')
+      expect(['a', 'c']).toContain(last().word!.id)
+    }
   })
 })
