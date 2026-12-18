@@ -6,6 +6,9 @@
   "author": "huangxin",
   "license": "MIT",
   "main": "./out/main/index.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
@@ -28,5 +31,8 @@
     "vitest": "^5.1.2",
     "vue": "^3.5.47",
     "vue-tsc": "^3.4.1"
+  },
+  "dependencies": {
+    "ts-fsrs": "6.0.1"
   }
 }

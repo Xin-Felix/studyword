@@ -1,4 +1,7 @@
-import { emptyDayStats, type DayStats, type Progress, type Rating } from '../../shared/progress'
+import { emptyDayStats, type DayStats, type LocalRating, type Progress } from '../../shared/progress'
+import { isLocalWordId } from '../../shared/words'
+import type { FsrsScheduler } from '../learning/fsrs'
+import { applyFsrsRating } from '../learning/fsrs'
 import { applyRating, MAX_BOX, newProgress } from '../learning/leitner'
 import type { JsonFile } from './json-file'
 
@@ -24,7 +27,11 @@ export function dayKey(ms: number): string {
 export class ProgressStore {
   private data: ProgressFile
 
-  constructor(private readonly file: JsonFile<ProgressFile>) {
+  /** fsrs 只有本地词库的词会用到；不传时本地词库的评分会直接报错（调用方必须先准备好调度器） */
+  constructor(
+    private readonly file: JsonFile<ProgressFile>,
+    private readonly fsrs?: FsrsScheduler
+  ) {
     this.data = file.load()
   }
 
@@ -40,12 +47,21 @@ export class ProgressStore {
     this.file.save(this.data)
   }
 
-  recordRating(id: string, rating: Rating, now: number): Progress {
-    const p = applyRating(this.data.items[id], rating, now)
+  /**
+   * 扇贝模式的词走 Leitner，本地词库的词走 FSRS。'easy' 只有本地词库的评分按钮会给出来，
+   * 正常不会落到扇贝模式这条分支；万一真的落进来（上层没拦住），当“认识”处理，不报错也不乱算。
+   */
+  recordRating(id: string, rating: LocalRating, now: number): Progress {
+    const p = isLocalWordId(id) ? this.recordFsrsRating(id, rating, now) : applyRating(this.data.items[id], rating === 'easy' ? 'known' : rating, now)
     this.data.items[id] = p
     this.stat(now)[rating] += 1
     this.file.save(this.data)
     return p
+  }
+
+  private recordFsrsRating(id: string, rating: LocalRating, now: number): Progress {
+    if (!this.fsrs) throw new Error('本地词库的调度器还没准备好')
+    return applyFsrsRating(this.fsrs, this.data.items[id], rating, now)
   }
 
   todayIds(): string[] {
@@ -72,10 +88,10 @@ export class ProgressStore {
     return { ...(this.data.stats[dayKey(now)] ?? emptyDayStats()) }
   }
 
-  /** 各盒子里的词数，只统计评过分的词 */
+  /** 各盒子里的词数，只统计扇贝模式、评过分的词：本地词库模式不再用 Leitner 盒子调度，这个字段对它没意义 */
   boxCounts(): number[] {
     const counts = new Array<number>(MAX_BOX + 1).fill(0)
-    for (const p of Object.values(this.data.items)) if (p.rated > 0) counts[p.box] += 1
+    for (const [id, p] of Object.entries(this.data.items)) if (p.rated > 0 && !isLocalWordId(id)) counts[p.box] += 1
     return counts
   }
 

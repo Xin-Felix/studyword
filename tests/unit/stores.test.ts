@@ -1,9 +1,10 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { normalizeSettings } from '../../src/shared/normalize'
 import { DEFAULT_SETTINGS } from '../../src/shared/settings'
+import { createFsrsScheduler, type FsrsScheduler } from '../../src/main/learning/fsrs'
 import { JsonFile } from '../../src/main/store/json-file'
 import { SettingsStore } from '../../src/main/store/settings-store'
 import { dayKey, emptyProgressFile, ProgressStore } from '../../src/main/store/progress-store'
@@ -100,8 +101,46 @@ describe('WordsStore', () => {
 })
 
 describe('ProgressStore', () => {
-  const make = () => new ProgressStore(new JsonFile(join(dir(), 'p.json'), emptyProgressFile))
+  const make = (fsrs?: FsrsScheduler) => new ProgressStore(new JsonFile(join(dir(), 'p.json'), emptyProgressFile), fsrs)
   const NOW = new Date(2026, 11, 10, 12, 0, 0).getTime()
+  let scheduler: FsrsScheduler
+  beforeAll(async () => {
+    scheduler = await createFsrsScheduler()
+  })
+
+  it('扇贝模式的词（普通 id）：走 Leitner，不受本地词库那套 FSRS 影响，没传调度器也能正常评分', () => {
+    const s = make() // 不传调度器：证明扇贝模式这条路根本用不到它
+    const p = s.recordRating('shanbay-word', 'known', NOW)
+    expect(p.fsrs).toBeUndefined()
+    expect(p.box).toBe(1)
+  })
+
+  it('本地词库的词（local: 开头的 id）：走 FSRS，写出 fsrs 状态，box 不再变', () => {
+    const s = make(scheduler)
+    const p = s.recordRating('local:abandon', 'known', NOW)
+    expect(p.fsrs).toBeDefined()
+    expect(p.box).toBe(0) // newProgress() 的默认值，FSRS 路径不碰它
+    expect(p.due).toBeGreaterThan(NOW)
+  })
+
+  it('本地词库的词没传调度器：报错而不是悄悄用 Leitner 算错', () => {
+    const s = make() // 没传调度器
+    expect(() => s.recordRating('local:x', 'known', NOW)).toThrow()
+  })
+
+  it('“简单”只有本地词库会用到；万一扇贝模式的词收到了，当“认识”处理，不报错、box 走“认识”那条路', () => {
+    const s = make()
+    const p = s.recordRating('shanbay-word', 'easy', NOW)
+    expect(p.box).toBe(1) // 和真的评 known 一样的结果
+    expect(p.fsrs).toBeUndefined()
+  })
+
+  it('boxCounts 只算扇贝模式的词：本地词库的词即使 box 字段还留着旧值，也不会混进盒子分布里', () => {
+    const s = make(scheduler)
+    s.recordRating('shanbay-a', 'known', NOW)
+    s.recordRating('local:b', 'known', NOW)
+    expect(s.boxCounts()).toEqual([0, 1, 0, 0, 0, 0])
+  })
 
   it('统计当天展示和评分次数，盒子分布只算评过分的词', () => {
     const s = make()
@@ -110,7 +149,7 @@ describe('ProgressStore', () => {
     s.recordRating('a', 'known', NOW)
     s.recordRating('b', 'unknown', NOW)
     s.recordRating('b', 'unknown', NOW)
-    expect(s.statsFor(NOW)).toEqual({ shown: 2, known: 1, vague: 0, unknown: 2 })
+    expect(s.statsFor(NOW)).toEqual({ shown: 2, known: 1, vague: 0, unknown: 2, easy: 0 })
     expect(s.boxCounts()).toEqual([1, 1, 0, 0, 0, 0])
     expect(s.get('a')).toMatchObject({ shown: 1, lastShown: NOW, box: 1 })
   })

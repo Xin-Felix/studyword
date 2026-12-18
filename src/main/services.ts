@@ -5,6 +5,7 @@ import type { PlayKind } from '../shared/ipc'
 import { AuthService } from './auth/auth-service'
 import { TokenStore, type Cipher } from './auth/token-store'
 import { FloatController } from './learning/controller'
+import { createFsrsScheduler } from './learning/fsrs'
 import { LookupService, type FetchLike } from './lookup/lookup-service'
 import { ShanbayApi } from './shanbay/api'
 import { ShanbayHttp } from './shanbay/http'
@@ -42,7 +43,9 @@ export async function createServices(
   const file = (name: string): string => join(opts.dataDir, name)
   const settings = new SettingsStore(new JsonFile(file('settings.json'), () => ({}), 400))
   const words = new WordsStore(new JsonFile(file('words.json'), emptyWordsFile, 5000))
-  const progress = new ProgressStore(new JsonFile(file('progress.json'), emptyProgressFile, 2000))
+  // 本地词库的调度用 FSRS，调度器要先装好模型参数，所以是异步的；扇贝模式不用它
+  const fsrsScheduler = await createFsrsScheduler()
+  const progress = new ProgressStore(new JsonFile(file('progress.json'), emptyProgressFile, 2000), fsrsScheduler)
   const tokens = new TokenStore(file('secrets.bin'), opts.cipher, opts.devToken)
   await tokens.load()
   const api = new ShanbayApi(new ShanbayHttp({ getToken: () => tokens.get() }))
@@ -106,9 +109,9 @@ export async function createServices(
     onRated: (id, rating) => {
       // 本地词库的词和扇贝没有关系，评分只留在本机
       if (isLocalWordId(id)) return
-      // 同步失败不能影响浮窗本身的评分
+      // 同步失败不能影响浮窗本身的评分；'easy' 只有本地词库会给，这里按惯例兜底成“认识”，不会真的走到
       try {
-        writeback.record(id, rating)
+        writeback.record(id, rating === 'easy' ? 'known' : rating)
       } catch (e) {
         console.warn('[writeback] 记录评分失败', e)
       }
