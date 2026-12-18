@@ -306,7 +306,8 @@ export async function boot(): Promise<AppHandle> {
     pause: () => controller.toggleUserPaused(),
     known: () => controller.rate('known'),
     vague: () => controller.rate('vague'),
-    unknown: () => controller.rate('unknown')
+    unknown: () => controller.rate('unknown'),
+    easy: () => controller.rate('easy')
   })
   if (failed.length > 0) console.warn('[shortcuts] 以下快捷键被其他程序占用：', failed.join(', '))
 

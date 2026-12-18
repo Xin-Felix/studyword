@@ -14,7 +14,8 @@ export const SHORTCUT_ROWS: readonly ShortcutRow[] = [
   { label: '展开 / 收起', keys: ['R'] },
   { label: '显示 / 隐藏浮窗', keys: ['H'] },
   { label: '暂停 / 继续轮播', keys: ['S'] },
-  { label: '认识 / 模糊 / 不认识', keys: ['1', '2', '3'] }
+  { label: '认识 / 模糊 / 不认识', keys: ['1', '2', '3'] },
+  { label: '简单（本地词库模式）', keys: ['4'] }
 ]
 
 /** navigator.platform：macOS 上是 MacIntel（Apple 芯片也是），Windows 是 Win32 */

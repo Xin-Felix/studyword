@@ -56,14 +56,27 @@ try {
   const lw = JSON.parse(readFileSync(join(app.data, 'local-words.json'), 'utf8'))
   const book = lw.books['local-mine-1'].words
   ok(book['local:zzmissing'].lookup === 'missing' && book['local:alpha'].lookup === 'ok', '查不到的词标成 missing，查到的标成 ok')
-  // 4. 评分：只留在本机，不进扇贝的发件箱
+  // 4. 评分：只留在本机，不进扇贝的发件箱；本地词库模式走 FSRS，不再碰 Leitner 的盒子字段
   const before = await st()
   await float.evaluate(() => window.api.float.rate('known'))
   await waitFor(async () => (await st()).seq > before.seq, '评分后换词', 5000)
   ok((await st()).lastRating === 'known', '评分照常记下')
   await sleep(300)
   ok(!existsSync(join(app.data, 'outbox.json')) || JSON.parse(readFileSync(join(app.data, 'outbox.json'), 'utf8')).items?.length === 0, '评分没有进扇贝的发件箱')
-  // 5. 隔离：没有动扇贝那一路的词库文件
+  // progress.json 的写盘有节流（2 秒内的多次 save 会合并），读之前要等它真的落盘，不能只 sleep 固定时间
+  const progressOf = (id) => waitFor(async () => JSON.parse(readFileSync(join(app.data, 'progress.json'), 'utf8')).items[id] ?? null, `progress.json 写出 ${id} 的评分`, 5000, 300)
+  const p1 = await progressOf(before.word.id)
+  ok(p1.fsrs !== undefined && p1.box === 0, `本地词库模式的评分走 FSRS，不碰盒子字段：fsrs=${JSON.stringify(p1.fsrs)}，box=${p1.box}`)
+  // 5. “简单”按钮：本地词库模式独有的第四档评分，映射到 FSRS 的 Easy，正常记下、不报错
+  const beforeEasy = await st()
+  const t0 = Date.now()
+  await float.evaluate(() => window.api.float.rate('easy'))
+  await waitFor(async () => (await st()).seq > beforeEasy.seq, '评分后换词', 5000)
+  ok((await st()).lastRating === 'easy', '“简单”评分照常记下')
+  const p2 = await waitFor(async () => { const p = JSON.parse(readFileSync(join(app.data, 'progress.json'), 'utf8')).items[beforeEasy.word.id]; return p?.due > t0 ? p : null }, `progress.json 写出 ${beforeEasy.word.id} 的“简单”评分（due 更新到 t0 之后）`, 5000, 300)
+  ok(p2.fsrs !== undefined && p2.box === 0, `“简单”评分同样走 FSRS，不碰盒子字段：fsrs=${JSON.stringify(p2.fsrs)}`)
+  ok(p2.due > t0, `算出了下次复习时间，晚于评分那一刻：due=${p2.due}`)
+  // 6. 隔离：没有动扇贝那一路的词库文件
   ok(!existsSync(join(app.data, 'words.json')), '扇贝词库文件（words.json）没有被创建或修改')
   await browser.disconnect()
 } catch (e) {

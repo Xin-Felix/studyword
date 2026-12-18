@@ -6,7 +6,7 @@ import { FloatController } from '../../src/main/learning/controller'
 import { JsonFile } from '../../src/main/store/json-file'
 import { emptyProgressFile, ProgressStore } from '../../src/main/store/progress-store'
 import { emptyWordsFile, WordsStore } from '../../src/main/store/words-store'
-import type { Rating } from '../../src/shared/progress'
+import type { LocalRating } from '../../src/shared/progress'
 import { DEFAULT_SETTINGS, type Settings } from '../../src/shared/settings'
 import type { FloatState } from '../../src/shared/state'
 import type { Word } from '../../src/shared/words'
@@ -16,7 +16,7 @@ const word = (id: string, extra: Partial<Word> = {}): Word => ({
   id, word: id, ipaUs: '', ipaUk: '', audioUs: '', audioUk: '', senses: [], familiarity: 3, unit: '', ...extra
 })
 
-function setup(opts: { words?: Word[]; settings?: Partial<Settings>; onRated?: (id: string, rating: Rating) => void; poolKind?: () => 'book' | 'today' | null; isReady?: (w: Word) => boolean } = {}) {
+function setup(opts: { words?: Word[]; settings?: Partial<Settings>; onRated?: (id: string, rating: LocalRating) => void; poolKind?: () => 'book' | 'today' | null; isReady?: (w: Word) => boolean } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'sw-ctl-'))
   const words = new WordsStore(new JsonFile(join(dir, 'w.json'), emptyWordsFile))
   words.setBook({ id: 'book', name: '测试书', dictionaryId: 'd', total: 3 })

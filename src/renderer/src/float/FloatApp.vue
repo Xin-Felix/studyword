@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { Rating } from '../../../shared/progress'
+import type { LocalRating } from '../../../shared/progress'
 import { cardLook } from '../../../shared/appearance'
 import type { Accent } from '../../../shared/settings'
 import type { FloatState } from '../../../shared/state'
@@ -19,7 +19,7 @@ let observer: ResizeObserver | null = null
 
 const flash = computed(() => (state.value?.lastRating ? `flash-${state.value.lastRating}` : ''))
 const look = computed(() => (state.value ? cardLook(state.value.look, state.value.expanded) : null))
-const FLASH_TEXT = { known: '认识 ✓', vague: '模糊', unknown: '不认识' } as const
+const FLASH_TEXT = { known: '认识 ✓', vague: '模糊', unknown: '不认识', easy: '简单 ✓' } as const
 
 function playWord(accent?: Accent): void {
   const s = state.value
@@ -34,7 +34,7 @@ function playExample(): void {
 }
 
 const onPlay = (kind: PlayKind): void => (kind === 'word' ? playWord() : playExample())
-const rate = (r: Rating): void => window.api.float.rate(r)
+const rate = (r: LocalRating): void => window.api.float.rate(r)
 const next = (): void => window.api.float.next()
 const cycle = (): void => window.api.float.cycleExample()
 const pin = (): void => window.api.float.togglePin()

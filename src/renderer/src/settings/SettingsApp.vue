@@ -71,7 +71,7 @@ const tab = ref<string>(TABS[0].id)
         <BehaviorSection v-if="settings" :settings="settings" @patch="patch" />
       </div>
       <div v-show="tab === 'stats'" id="panel-stats" class="panel-body" role="tabpanel" aria-labelledby="tab-stats">
-        <StatsSection :stats="stats" />
+        <StatsSection :stats="stats" :is-local="settings?.source === 'local'" />
       </div>
       <div v-show="tab === 'about'" id="panel-about" class="panel-body" role="tabpanel" aria-labelledby="tab-about">
         <AboutSection v-if="settings" :settings="settings" :update="update" @patch="patch" @check="check" />

@@ -51,7 +51,7 @@ export class AppTray {
       ...(info.pauseNote ? [{ label: info.pauseNote, enabled: false } as const] : []),
       ...(info.notice ? [{ label: `⚠ ${info.notice}，点这里重新登录`, click: a.openSettings } as const] : []),
       ...(info.update ? [{ label: `有新版本 v${info.update}，点这里下载`, click: a.openUpdate } as const] : []),
-      { label: `今日：看了 ${s.shown} 个 · 认识 ${s.known} · 模糊 ${s.vague} · 不认识 ${s.unknown}`, enabled: false },
+      { label: `今日：看了 ${s.shown} 个 · 认识 ${s.known} · 模糊 ${s.vague} · 不认识 ${s.unknown}${local ? ` · 简单 ${s.easy}` : ''}`, enabled: false },
       { type: 'separator' },
       { label: '同步词库', enabled: loggedIn && !local, click: a.syncNow },
       { label: '设置…', click: a.openSettings },

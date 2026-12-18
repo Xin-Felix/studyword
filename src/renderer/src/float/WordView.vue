@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Rating } from '../../../shared/progress'
+import type { LocalRating } from '../../../shared/progress'
 import type { Accent } from '../../../shared/settings'
 import type { FloatState } from '../../../shared/state'
 import type { Word } from '../../../shared/words'
@@ -8,7 +8,7 @@ import CollapsedRow from './CollapsedRow.vue'
 import ExpandedCard from './ExpandedCard.vue'
 
 const props = defineProps<{ state: FloatState; word: Word }>()
-defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: Rating]; next: []; cycle: []; pin: []; login: []; openUpdate: [] }>()
+defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: LocalRating]; next: []; cycle: []; pin: []; login: []; openUpdate: [] }>()
 
 const ipa = computed(() => {
   const w = props.word

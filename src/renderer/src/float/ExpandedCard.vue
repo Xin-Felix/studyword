@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Rating } from '../../../shared/progress'
+import type { LocalRating } from '../../../shared/progress'
 import type { Accent } from '../../../shared/settings'
 import type { FloatState } from '../../../shared/state'
 import type { Word } from '../../../shared/words'
@@ -9,16 +9,18 @@ import { splitHighlight } from '../lib/highlight'
 import SpeakerIcon from './SpeakerIcon.vue'
 
 const props = defineProps<{ state: FloatState; word: Word; ipa: string }>()
-defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: Rating]; next: []; cycle: []; pin: []; login: []; openUpdate: [] }>()
+defineEmits<{ playWord: [accent: Accent]; playExample: []; rate: [r: LocalRating]; next: []; cycle: []; pin: []; login: []; openUpdate: [] }>()
 
 const example = computed(() => props.word.examples?.[props.state.exampleIndex] ?? null)
 const segments = computed(() => (example.value ? splitHighlight(example.value.en) : []))
 const total = computed(() => props.word.examples?.length ?? 0)
-const RATINGS: { key: Rating; label: string }[] = [
+const BASE_RATINGS: { key: LocalRating; label: string }[] = [
   { key: 'known', label: '认识' },
   { key: 'vague', label: '模糊' },
   { key: 'unknown', label: '不认识' }
 ]
+// 只有本地词库的词才有 lookup 字段（在线查词的状态）；FSRS 比 Leitner 多认一档“简单”，这里才多给个按钮
+const ratings = computed(() => (props.word.lookup !== undefined ? [...BASE_RATINGS, { key: 'easy' as const, label: '简单' }] : BASE_RATINGS))
 </script>
 
 <template>
@@ -59,7 +61,7 @@ const RATINGS: { key: Rating; label: string }[] = [
     <p v-if="state.notice" class="notice">⚠ {{ state.notice }}<button class="link" data-nodrag @click="$emit('login')">去登录</button></p>
     <p v-if="state.update" class="update"><span class="update-dot" />有新版本 v{{ state.update }}<button class="link" data-nodrag @click="$emit('openUpdate')">下载</button></p>
     <div class="actions">
-      <button v-for="r in RATINGS" :key="r.key" class="btn" :class="r.key" data-nodrag @click="$emit('rate', r.key)">{{ r.label }}</button>
+      <button v-for="r in ratings" :key="r.key" class="btn" :class="r.key" data-nodrag @click="$emit('rate', r.key)">{{ r.label }}</button>
       <span class="spacer" />
       <button class="chip pin" :class="{ on: state.pinned }" data-nodrag :title="state.pinned ? '取消固定，鼠标移开后收起' : '固定展开，鼠标移开也不收起'" @click="$emit('pin')">{{ state.pinned ? '已固定' : '固定' }}</button>
       <button class="link" data-nodrag @click="$emit('next')">下一个 ›</button>

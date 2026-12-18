@@ -1,6 +1,6 @@
 import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { CH, RATINGS, SYNC_KINDS, type LoginResult, type SyncKind } from '../shared/ipc'
-import type { Rating } from '../shared/progress'
+import type { LocalRating } from '../shared/progress'
 import type { Settings } from '../shared/settings'
 import type { AuthStatus, BuiltinCatalogEntry, FloatState, ImportOutcome, LocalLibraryView, LookupStatus, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from '../shared/state'
 import { LibraryError } from './local/library'
@@ -63,7 +63,7 @@ export function registerIpc(ctx: IpcContext): () => void {
     const n = num(h)
     if (n !== null) ctx.float().setContentHeight(n)
   })
-  on(CH.floatRate, fromFloat, (r) => RATINGS.includes(r as Rating) && controller.rate(r as Rating))
+  on(CH.floatRate, fromFloat, (r) => RATINGS.includes(r as LocalRating) && controller.rate(r as LocalRating))
   on(CH.floatNext, fromFloat, () => controller.next())
   on(CH.floatTogglePin, fromFloat, () => controller.togglePin())
   on(CH.floatCycleExample, fromFloat, () => controller.cycleExample())

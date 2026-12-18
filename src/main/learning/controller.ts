@@ -1,7 +1,7 @@
-import type { Progress, Rating } from '../../shared/progress'
+import type { LocalRating, Progress } from '../../shared/progress'
 import type { PoolKind, Settings } from '../../shared/settings'
 import type { FloatState, FloatView, PauseReason } from '../../shared/state'
-import type { Word } from '../../shared/words'
+import { isLocalWordId, type Word } from '../../shared/words'
 import { pickNext } from './picker'
 import { buildPool } from './pool'
 
@@ -16,13 +16,13 @@ export interface ControllerDeps {
   progress: {
     get(id: string): Progress | undefined
     markShown(id: string, now: number): void
-    recordRating(id: string, rating: Rating, now: number): Progress
+    recordRating(id: string, rating: LocalRating, now: number): Progress
     todayIds(): string[]
   }
   emit: (state: FloatState) => void
   onPlay: (kind: 'word' | 'example') => void
   /** 评分已经记到本地之后调用，用来把评分同步到别处（比如写回扇贝） */
-  onRated?: (id: string, rating: Rating) => void
+  onRated?: (id: string, rating: LocalRating) => void
   now?: () => number
   random?: () => number
   /** 返回非空就用它当词池，不看设置里的“今日列表/整本书”。本地词库模式永远用整本书 */
@@ -44,7 +44,7 @@ export class FloatController {
   private overlay: Overlay | null = null
   private notice: string | null = null
   private update: string | null = null
-  private lastRating: Rating | null = null
+  private lastRating: LocalRating | null = null
   private seq = 0
   /** 当前词开始计时的时间；到点与否按“现在的间隔设置”判断，改了间隔立刻生效 */
   private since = 0
@@ -65,7 +65,7 @@ export class FloatController {
     if (this.now() - this.since >= this.d.settings.get().intervalSec * 1000) this.next()
   }
 
-  next(rated: Rating | null = null): void {
+  next(rated: LocalRating | null = null): void {
     if (this.overlay) return
     const { words, progress } = this.d
     const settings = this.d.settings.get()
@@ -94,8 +94,10 @@ export class FloatController {
     if (w && settings.autoPlay && !this.overlay) this.d.onPlay('word')
   }
 
-  rate(rating: Rating): void {
+  rate(rating: LocalRating): void {
     if (!this.currentId || this.overlay) return
+    // “简单”是本地词库多出来的一档（对应 FSRS 的 Easy），扇贝模式的词没有这个概念，忽略掉
+    if (rating === 'easy' && !isLocalWordId(this.currentId)) return
     this.d.progress.recordRating(this.currentId, rating, this.now())
     this.d.onRated?.(this.currentId, rating)
     // 固定着就保持展开，直接看下一个词；没固定时才收起，鼠标离开再进来才重新展开

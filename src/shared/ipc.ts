@@ -1,5 +1,5 @@
 import type { LinkKey } from './about'
-import type { Rating } from './progress'
+import type { LocalRating } from './progress'
 import type { Settings } from './settings'
 import type { AuthStatus, BuiltinCatalogEntry, FloatState, ImportOutcome, LocalLibraryView, LookupStatus, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from './state'
 
@@ -54,7 +54,8 @@ export const CH = {
 export type PlayKind = 'word' | 'example'
 export type SyncKind = 'book' | 'today' | 'extras'
 export const SYNC_KINDS: readonly SyncKind[] = ['book', 'today', 'extras']
-export const RATINGS: readonly Rating[] = ['known', 'vague', 'unknown']
+/** 'easy' 只有本地词库的第四个评分按钮会用到，扇贝模式的词被 controller.rate() 挡掉，不会真的按这个算 */
+export const RATINGS: readonly LocalRating[] = ['known', 'vague', 'unknown', 'easy']
 
 export type Unsubscribe = () => void
 
@@ -64,7 +65,7 @@ export interface FloatApi {
   onPlay(cb: (kind: PlayKind) => void): Unsubscribe
   hover(hovering: boolean): void
   resize(height: number): void
-  rate(rating: Rating): void
+  rate(rating: LocalRating): void
   next(): void
   togglePin(): void
   cycleExample(): void

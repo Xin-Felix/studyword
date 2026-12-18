@@ -75,6 +75,7 @@ body {
 .flash-known { color: var(--good); }
 .flash-vague { color: var(--warn); }
 .flash-unknown { color: var(--bad); }
+.flash-easy { color: var(--accent); }
 
 @keyframes flash-out {
   0% { opacity: 0; transform: translateY(4px); }

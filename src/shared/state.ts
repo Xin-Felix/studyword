@@ -1,5 +1,5 @@
 import type { BookInfo, Word } from './words'
-import type { DayStats, Rating } from './progress'
+import type { DayStats, LocalRating } from './progress'
 import type { Accent, Mode, RecallFirst, Settings } from './settings'
 
 /** 浮窗的外观设置（大小、透明度、颜色），随显示状态一起推给浮窗页面 */
@@ -29,7 +29,7 @@ export interface FloatState {
   /** 有新版本时是它的版本号（不带 v），没有则为 null；浮窗和托盘据此提示，点一下去下载 */
   update: string | null
   /** 最近一次评分，用于做一下反馈动画 */
-  lastRating: Rating | null
+  lastRating: LocalRating | null
   /** 每次换词自增，渲染端据此重置状态 */
   seq: number
 }
@@ -83,7 +83,7 @@ export interface UpdateStatus {
 }
 export interface StatsView {
   today: DayStats
-  /** 各 Leitner 盒子里的词数，下标 0..5 */
+  /** 各 Leitner 盒子里的词数，下标 0..5；只统计扇贝模式的词，本地词库模式用 FSRS，没有盒子概念 */
   boxes: number[]
   totalWords: number
   poolSize: number
