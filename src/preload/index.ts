@@ -43,6 +43,7 @@ const api: Api = {
     onSync: listen(CH.syncChanged),
     startSync: (kind) => call(CH.syncStart, kind),
     getStats: () => call(CH.statsGet),
+    getStatsMonth: (year, month) => call(CH.statsMonth, year, month),
     getUpdate: () => call(CH.updateGet),
     checkUpdate: () => call(CH.updateCheck),
     onUpdate: listen(CH.updateChanged),

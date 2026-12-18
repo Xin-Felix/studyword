@@ -1,6 +1,6 @@
 import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { CH, RATINGS, SYNC_KINDS, type LoginResult, type SyncKind } from '../shared/ipc'
-import type { LocalRating } from '../shared/progress'
+import type { DayStats, LocalRating } from '../shared/progress'
 import type { Settings } from '../shared/settings'
 import type { AuthStatus, BuiltinCatalogEntry, FloatState, ImportOutcome, LocalLibraryView, LookupStatus, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from '../shared/state'
 import { LibraryError } from './local/library'
@@ -24,6 +24,8 @@ export interface IpcContext {
   startSync(kind: SyncKind): Promise<void>
   resetPosition(): void
   stats(): StatsView
+  /** 某个月每一天的统计（month 1-12），月历用 */
+  statsMonth(year: number, month: number): Record<string, DayStats>
   updates: UpdateService
   /** 用系统浏览器打开网址（调用前已在这里查表校验过） */
   openExternal(url: string): Promise<void>
@@ -97,6 +99,12 @@ export function registerIpc(ctx: IpcContext): () => void {
     return ctx.startSync(kind as SyncKind)
   })
   handle<StatsView>(CH.statsGet, fromSettings, () => ctx.stats())
+  handle<Record<string, DayStats>>(CH.statsMonth, fromSettings, (year, month) => {
+    const y = num(year)
+    const m = num(month)
+    if (y === null || m === null || m < 1 || m > 12) throw new Error('年月参数不对')
+    return ctx.statsMonth(y, m)
+  })
   handle<WritebackStatus>(CH.writebackGet, fromSettings, () => writeback.getStatus())
   handle<void>(CH.writebackFlush, fromSettings, () => writeback.flush())
   // —— 关于页：检查更新、打开链接 ——

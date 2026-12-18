@@ -168,4 +168,19 @@ describe('ProgressStore', () => {
     const file = (s as unknown as { data: { stats: Record<string, unknown> } }).data
     expect(Object.keys(file.stats).length).toBeLessThanOrEqual(90)
   })
+
+  it('statsForMonth：只挑这个月的日期，不会把上下月或别的月份混进来', () => {
+    const s = make()
+    const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12).getTime()
+    s.markShown('a', d(2026, 11, 30)) // 上个月最后一天
+    s.recordRating('a', 'known', d(2026, 12, 1))
+    s.recordRating('a', 'unknown', d(2026, 12, 25))
+    s.markShown('a', d(2027, 1, 1)) // 下个月第一天
+    expect(s.statsForMonth(2026, 12)).toEqual({
+      '2026-12-01': { shown: 0, known: 1, vague: 0, unknown: 0, easy: 0 },
+      '2026-12-25': { shown: 0, known: 0, vague: 0, unknown: 1, easy: 0 }
+    })
+    expect(Object.keys(s.statsForMonth(2026, 11))).toEqual(['2026-11-30'])
+    expect(s.statsForMonth(2025, 12)).toEqual({}) // 没数据的月份是空对象，不是报错
+  })
 })

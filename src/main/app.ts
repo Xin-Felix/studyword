@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process'
 import { app, net, powerMonitor, safeStorage, session } from 'electron'
 import { CH, type LoginResult, type SyncKind } from '../shared/ipc'
+import type { DayStats } from '../shared/progress'
 import type { AuthStatus, StatsView } from '../shared/state'
 import { captureTokenViaWindow, clearLoginSession } from './auth/login-window'
 import type { Cipher } from './auth/token-store'
@@ -230,6 +231,8 @@ export async function boot(): Promise<AppHandle> {
       poolSize: pool.length
     }
   }
+  // 月历用：按日期分组的统计不分模式（两种模式都往同一份 DayStats 里记），直接透传
+  const statsMonth = (year: number, month: number): Record<string, DayStats> => progress.statsForMonth(year, month)
   const resetPosition = (): void => void settings.update({ position: float.resetPosition() })
   const toggleVisible = (): void => void settings.update({ visible: !settings.get().visible })
 
@@ -248,7 +251,7 @@ export async function boot(): Promise<AppHandle> {
   const disposeIpc = registerIpc({
     services, float: () => float, settingsWin, openSettings: () => settingsWin.open(), openUpdate,
     updates, openExternal, local, lookupStatus: () => lookup.status(),
-    loginWithWindow, loginWithToken, logout, startSync, resetPosition, stats
+    loginWithWindow, loginWithToken, logout, startSync, resetPosition, stats, statsMonth
   })
 
   settings.onChange((next, prev) => {

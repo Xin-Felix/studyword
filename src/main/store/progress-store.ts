@@ -1,3 +1,4 @@
+import { dayKey } from '../../shared/day'
 import { emptyDayStats, type DayStats, type LocalRating, type Progress } from '../../shared/progress'
 import { isLocalWordId } from '../../shared/words'
 import type { FsrsScheduler } from '../learning/fsrs'
@@ -17,12 +18,9 @@ export const emptyProgressFile = (): ProgressFile => ({ version: 1, items: {}, t
 
 const KEEP_DAYS = 90
 
-/** 本地日期 YYYY-MM-DD */
-export function dayKey(ms: number): string {
-  const d = new Date(ms)
-  const p = (n: number): string => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
-}
+// dayKey 挪到 shared/day.ts 了（渲染进程画月历要用同一份实现对日期字符串）；这里重新导出，
+// writeback.ts/sync-service.ts 和已有测试都还从这里导入，不用跟着改
+export { dayKey }
 
 export class ProgressStore {
   private data: ProgressFile
@@ -86,6 +84,18 @@ export class ProgressStore {
 
   statsFor(now: number): DayStats {
     return { ...(this.data.stats[dayKey(now)] ?? emptyDayStats()) }
+  }
+
+  /**
+   * 某个月每一天的统计（month 从 1 开始，1 是一月），设置页的月历用。只返回真的存过记录的
+   * 日期；应用那天没开过，或者超出 90 天的保留范围，对应的 key 就不会出现在结果里（渲染端
+   * 自己按空/0 处理，不是报错）。
+   */
+  statsForMonth(year: number, month: number): Record<string, DayStats> {
+    const prefix = `${year}-${String(month).padStart(2, '0')}-`
+    const result: Record<string, DayStats> = {}
+    for (const [k, v] of Object.entries(this.data.stats)) if (k.startsWith(prefix)) result[k] = v
+    return result
   }
 
   /** 各盒子里的词数，只统计扇贝模式、评过分的词：本地词库模式不再用 Leitner 盒子调度，这个字段对它没意义 */

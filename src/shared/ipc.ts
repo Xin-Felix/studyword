@@ -1,5 +1,5 @@
 import type { LinkKey } from './about'
-import type { LocalRating } from './progress'
+import type { DayStats, LocalRating } from './progress'
 import type { Settings } from './settings'
 import type { AuthStatus, BuiltinCatalogEntry, FloatState, ImportOutcome, LocalLibraryView, LookupStatus, StatsView, SyncStatus, UpdateStatus, WritebackStatus } from './state'
 
@@ -42,6 +42,7 @@ export const CH = {
   syncChanged: 'sync:changed',
   syncStart: 'sync:start',
   statsGet: 'stats:get',
+  statsMonth: 'stats:month',
   updateGet: 'update:get',
   updateCheck: 'update:check',
   updateChanged: 'update:changed',
@@ -95,6 +96,8 @@ export interface SettingsApi {
   onSync(cb: (s: SyncStatus) => void): Unsubscribe
   startSync(kind: SyncKind): Promise<void>
   getStats(): Promise<StatsView>
+  /** 某个月每一天的统计，月历用；month 从 1 开始。没数据的日期不会出现在结果里 */
+  getStatsMonth(year: number, month: number): Promise<Record<string, DayStats>>
   getWriteback(): Promise<WritebackStatus>
   onWriteback(cb: (s: WritebackStatus) => void): Unsubscribe
   flushWriteback(): Promise<void>
