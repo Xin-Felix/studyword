@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import type { DayStats } from '../../../shared/progress'
 import type { Settings } from '../../../shared/settings'
 import type { AuthStatus, StatsView, SyncStatus, WritebackStatus } from '../../../shared/state'
 
@@ -41,5 +42,8 @@ export function useSettingsData() {
     settings.value = await api.setSettings(p)
   }
 
-  return { settings, auth, sync, stats, writeback, patch }
+  /** 月历按需取数据，不跟着 3 秒那个轮询走（翻到别的月份才会变，没必要每 3 秒都重新拉） */
+  const getStatsMonth = (year: number, month: number): Promise<Record<string, DayStats>> => api.getStatsMonth(year, month)
+
+  return { settings, auth, sync, stats, writeback, patch, getStatsMonth }
 }

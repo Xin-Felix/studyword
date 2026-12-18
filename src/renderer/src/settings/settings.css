@@ -66,14 +66,14 @@ textarea { box-sizing: border-box; width: 100%; margin: 6px 0; padding: 8px; bor
 .field input[type='range'] { width: 180px; }
 select { padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); font: inherit; }
 
-.bar-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: 12.5px; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin: 2px 0; font-size: 11.5px; }
 .bar-label { width: 130px; color: var(--muted); }
 .bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .bar-fill { display: block; height: 100%; background: var(--accent); }
 .bar-n { width: 40px; text-align: right; }
-.keys { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 8px 18px; }
+.keys { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 2px 18px; }
 .caps { display: inline-flex; align-items: center; gap: 4px; }
-.cap { box-sizing: border-box; min-width: 24px; padding: 2px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--bg); color: var(--fg); font: 600 12px/1.4 -apple-system, 'SF Pro Text', system-ui, sans-serif; text-align: center; }
+.cap { box-sizing: border-box; min-width: 20px; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--bg); color: var(--fg); font: 600 11px/1.2 -apple-system, 'SF Pro Text', system-ui, sans-serif; text-align: center; }
 .cap-sep { color: var(--muted); font-size: 12px; }
 .warnbox { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 8px; }
 .warnbox ul { margin: 6px 0 8px; padding-left: 18px; }
@@ -123,3 +123,27 @@ input[type='text'] { box-sizing: border-box; width: 200px; padding: 6px 8px; bor
 .market-row:first-child { border-top: 0; }
 .market-text { display: flex; flex-direction: column; min-width: 0; }
 .market-row button { flex: none; }
+
+/* 每日统计：月历，格子颜色深浅代表当天看了多少词，鼠标停上去看明细。整体卡在很矮的高度，
+   不然加上“今日学习”和“快捷键”两块，默认窗口下这一页会滚 */
+.cal-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 3px 0; }
+.cal-head button { padding: 0 4px; font-size: 13px; line-height: 1.1; }
+.cal-month { min-width: 82px; text-align: center; font-size: 12px; font-weight: 550; }
+.cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+.cal-weekdays { margin-bottom: 1px; color: var(--muted); font-size: 10px; line-height: 1; text-align: center; }
+.cal-cell { position: relative; height: 11px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 9.5px; line-height: 1; }
+.cal-cell.out .cal-day { color: var(--muted); opacity: 0.5; }
+.cal-cell.today .cal-day { font-weight: 700; }
+.cal-cell.today::after { content: ''; position: absolute; inset: 1px; border: 1.3px solid var(--accent); border-radius: 5px; pointer-events: none; }
+.cal-heat { position: absolute; inset: 0; border-radius: 5px; background: var(--accent); }
+.cal-day { position: relative; }
+.cal-tip {
+  position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%);
+  padding: 4px 8px; border-radius: 6px; background: var(--fg); color: var(--bg);
+  font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.1s;
+  z-index: 1;
+}
+/* 第 1/2 列（最左）和第 6/7 列（最右）的提示框贴边对齐，不然会被裁到月历外面看不见 */
+.cal-cell:nth-child(7n+1) .cal-tip, .cal-cell:nth-child(7n+2) .cal-tip { left: 0; transform: none; }
+.cal-cell:nth-child(7n+6) .cal-tip, .cal-cell:nth-child(7n) .cal-tip { left: auto; right: 0; transform: none; }
+.cal-cell:hover .cal-tip { opacity: 1; }

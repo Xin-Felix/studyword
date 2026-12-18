@@ -14,7 +14,7 @@ import { useLocal } from './useLocal'
 import { useSettingsData } from './useSettingsData'
 import { useUpdate } from './useUpdate'
 
-const { settings, auth, sync, stats, writeback, patch } = useSettingsData()
+const { settings, auth, sync, stats, writeback, patch, getStatsMonth } = useSettingsData()
 const { update, check } = useUpdate()
 const { library, lookup, catalog, importWords, removeBook, retryLookup, retryMissing, importBuiltinList } = useLocal()
 
@@ -71,7 +71,7 @@ const tab = ref<string>(TABS[0].id)
         <BehaviorSection v-if="settings" :settings="settings" @patch="patch" />
       </div>
       <div v-show="tab === 'stats'" id="panel-stats" class="panel-body" role="tabpanel" aria-labelledby="tab-stats">
-        <StatsSection :stats="stats" :is-local="settings?.source === 'local'" />
+        <StatsSection :stats="stats" :is-local="settings?.source === 'local'" :get-stats-month="getStatsMonth" />
       </div>
       <div v-show="tab === 'about'" id="panel-about" class="panel-body" role="tabpanel" aria-labelledby="tab-about">
         <AboutSection v-if="settings" :settings="settings" :update="update" @patch="patch" @check="check" />
