@@ -131,7 +131,7 @@ input[type='text'] { box-sizing: border-box; width: 200px; padding: 6px 8px; bor
 .cal-month { min-width: 82px; text-align: center; font-size: 12px; font-weight: 550; }
 .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
 .cal-weekdays { margin-bottom: 1px; color: var(--muted); font-size: 10px; line-height: 1; text-align: center; }
-.cal-cell { position: relative; height: 11px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 9.5px; line-height: 1; }
+.cal-cell { position: relative; height: 9px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 9px; line-height: 1; }
 .cal-cell.out .cal-day { color: var(--muted); opacity: 0.5; }
 .cal-cell.today .cal-day { font-weight: 700; }
 .cal-cell.today::after { content: ''; position: absolute; inset: 1px; border: 1.3px solid var(--accent); border-radius: 5px; pointer-events: none; }

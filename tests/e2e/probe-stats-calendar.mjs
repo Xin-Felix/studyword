@@ -30,6 +30,7 @@ try {
   const read = () => page.evaluate(() => ({
     month: document.querySelector('.cal-month').textContent.trim(),
     nextDisabled: document.querySelectorAll('.cal-head button')[1].disabled,
+    overflow: document.querySelector('.panels').scrollHeight - document.querySelector('.panels').clientHeight,
     cells: [...document.querySelectorAll('.cal-cell')].map((c) => ({
       day: c.querySelector('.cal-day').textContent.trim(),
       out: c.classList.contains('out'),
@@ -59,6 +60,34 @@ try {
   await page.evaluate(() => document.querySelectorAll('.cal-head button')[1].click())
   await waitFor(async () => (await read()).month === thisMonth, '点“下个月”翻回当前月', 5000)
   ok(true, `翻回了 ${thisMonth}`)
+
+  // 月历是 5 周还是 6 周取决于那个月 1 号是星期几，不同月份的网格高度不一样；
+  // 只测当前月份不够，专门翻到一个 6 周的月份看页面会不会跟着变高、滚起来
+  // （这正是 CSS 第一版踩过的坑：当月 5 周不溢出，翻到 6 周的月份却溢出了 4px）
+  const rowsOf = (y, m) => {
+    const leading = (new Date(y, m - 1, 1).getDay() + 6) % 7
+    const daysInMonth = new Date(y, m, 0).getDate()
+    return Math.ceil((leading + daysInMonth) / 7)
+  }
+  let steps = 0
+  let y = now.getFullYear()
+  let m = now.getMonth() + 1
+  while (rowsOf(y, m) !== 6 && steps < 12) {
+    steps++
+    m--
+    if (m < 1) { m = 12; y-- }
+  }
+  if (rowsOf(y, m) === 6) {
+    for (let i = 0; i < steps; i++) await page.evaluate(() => document.querySelectorAll('.cal-head button')[0].click())
+    await waitFor(async () => (await read()).month === `${y} 年 ${m} 月`, `翻到 6 周的月份 ${y} 年 ${m} 月`, 5000)
+    const v6 = await read()
+    ok(v6.cells.length === 42, `这个月确实是 6 周（42 格）：${v6.cells.length}`)
+    ok(v6.overflow <= 0, `6 周的月份一样不用往下滑（多出 ${v6.overflow}px）`)
+    for (let i = 0; i < steps; i++) await page.evaluate(() => document.querySelectorAll('.cal-head button')[1].click())
+    await waitFor(async () => (await read()).month === thisMonth, '翻回当前月', 5000)
+  } else {
+    ok(true, '往前翻了 12 个月都没找到 6 周的月份（理论上不会发生），跳过这一项')
+  }
 
   // 评一次分，不碰月历，看“今天”那一格会不会跟着 3 秒轮询的 stats.today 一起更新。
   // float.rate() 走 ipcRenderer.send，不等主进程处理完；用 seq 变化确认评分真的处理完了再去看月历，
