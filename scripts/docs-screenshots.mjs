@@ -50,6 +50,14 @@ const LOCAL_WORD = {
   forms: [{ pos: 'n.', word: 'abandonment', cn: '放弃；遗弃' }],
   etymology: '源自古法语 abandoner，字面意为"交由……处置"。'
 }
+// 月历截图用：编几天不同的学习量，让热力图深浅看得出差别；11 号是截图里的“今天”，
+// 走 stats.today（下面 demo() 里那份 48 个），这里不用重复编
+const MONTH_STATS = Object.fromEntries(
+  [[2, 5], [3, 12], [5, 40], [6, 18], [7, 0], [9, 25], [10, 33]].map(([day, shown]) => [
+    `2026-12-${String(day).padStart(2, '0')}`,
+    { shown, known: Math.round(shown * 0.6), vague: Math.round(shown * 0.15), unknown: shown - Math.round(shown * 0.6) - Math.round(shown * 0.15), easy: 0 }
+  ])
+)
 const LOOK = { floatScale: 1, floatOpacity: 0.95, floatBg: null, floatFg: null }
 // 外观页和 float-custom.png 用同一组自定义值
 const CUSTOM_LOOK = { floatScale: 1, floatOpacity: 0.9, floatBg: '#1f3a5f', floatFg: '#f2f7ff' }
@@ -64,7 +72,8 @@ const demo = (settings = {}) => ({
   settings: { ...DEFAULT_SETTINGS, ...settings },
   auth: { state: 'ok', expiresAt: NOW + 80 * DAY, book: { id: 'demo', name: '示例词书', dictionaryId: 'demo', total: 3200 } },
   sync: { phase: 'idle', done: 0, total: 0, lastBookSync: NOW - 55 * MIN, lastTodaySync: NOW - 5 * MIN, extrasDone: 0, extrasTotal: 0 },
-  stats: { today: { shown: 48, known: 31, vague: 9, unknown: 8 }, boxes: [5, 8, 12, 17, 14, 9], totalWords: 320, poolSize: 96 },
+  stats: { today: { shown: 48, known: 31, vague: 9, unknown: 8, easy: 0 }, boxes: [5, 8, 12, 17, 14, 9], totalWords: 320, poolSize: 96 },
+  monthStats: MONTH_STATS,
   writeback: { pending: 0, todayWords: 0, lastAt: 0 },
   update: { state: 'latest', current: VERSION, latest: VERSION, publishedAt: NOW - 2 * DAY, checkedAt: NOW - 3 * MIN },
   // 截图里用全新用户的状态（还没有词书）：词书市场会自动展开，截图能一次看到市场长什么样
@@ -96,6 +105,7 @@ function installStub(d) {
       getSettings: async () => d.settings, setSettings: async () => d.settings, onSettings: off, resetPosition: async () => {},
       getAuth: async () => d.auth, onAuth: off, loginWithWindow: async () => d.auth, loginWithToken: async () => d.auth, logout: async () => d.auth,
       getSync: async () => d.sync, onSync: off, startSync: async () => {}, getStats: async () => d.stats,
+      getStatsMonth: async () => d.monthStats,
       getWriteback: async () => d.writeback, onWriteback: off, flushWriteback: async () => {},
       getUpdate: async () => d.update, checkUpdate: async () => d.update, onUpdate: off, openLink: async () => {},
       getLocal: async () => d.library, onLocal: off, importWords: async () => ({ bookId: 'local-mine-1', name: '我的词库', added: 0, rejected: 0, duplicates: 0 }),
