@@ -14,7 +14,7 @@
 
 ## 开发环境
 
-需要 Node 22 以上和 macOS（浮窗、托盘、端到端检查都依赖 macOS）。
+需要 Node 24 以上（本地词库模式用的 `ts-fsrs` v6 要求的版本）和 macOS（浮窗、托盘、端到端检查都依赖 macOS）。
 
 ```bash
 npm install
@@ -90,7 +90,7 @@ node scripts/docs-screenshots.mjs        # 默认写进 docs/，也可以传一�
 src/main/
   shanbay/      扇贝接口：解码器、HTTP（限速、重试、412 唤醒）、字段映射、写回用的快照（snapshot.ts）
   sync/         同步：学过的词、今日列表（新词和复习）、后台补例句；写回扇贝（writeback.ts）
-  learning/     轮播控制器、复习调度、词池、环境监测（空闲、视频/演示）
+  learning/     轮播控制器、复习调度（扇贝模式用 Leitner 盒子 leitner.ts，本地词库模式用 FSRS fsrs.ts）、词池、环境监测（空闲、视频/演示）
   store/        本地存储：词库（按书分区）、学习进度、设置、待写回扇贝的评分，原子写入；local-words-store.ts 是本地词库单独的一份，同样格式、独立文件
   auth/         登录：令牌解析和加密存储、内嵌登录窗口
   windows/      浮窗（置顶、不抢焦点、可拖动）、设置窗口、几何计算
@@ -118,6 +118,7 @@ tests/          unit（单元）、live（真实接口，只读）、e2e（端�
 - **HTTP 412**：扇贝在准备某本书或某天的数据时返回 412，需要先请求一次 `learning/statuses` 唤醒，再每 500 毫秒重试，和网页端一致。唤醒请求必须在同一个限流槽里直接发出，不能再排进队列（会死锁）。
 - **检查更新只检查，不下载不安装**：向 GitHub 的 `releases/latest` 发一个不带账号信息的 GET（走 Electron 的网络层，和系统代理一致）。接口返回的内容当作不可信输入：版本号要能解析，发布页地址必须在本项目仓库的 `releases/` 下，否则换成固定的兜底地址。“下载安装包”按钮只是让系统浏览器打开安装包的地址：文件名按系统和版本号推出来（`src/main/update/release.ts` 的 `installerName`，有单元测试对着 `electron-builder.yml`，改了产物命名要一起改），发布里文件的地址必须正好是 `releases/download/<tag>/<文件名>`，页面只拿到文件名和大小，地址只在主进程里。设置页只能按名字（`LINK_URLS` 里的键）打开预设链接，网址只在主进程里查表，页面没法让应用打开任意地址。要改仓库地址或制作人信息，改 `src/shared/about.ts`。
 - **本地词库：单词可以内置或自己提供，释义永远在线查**：用户提供单词的方式有两种——词书市场一键导入内置词表，或者自己粘贴/导入文本（`src/shared/wordlist.ts` 解析，只收字母/撇号/连字符/空格，带编号和释义的单词本也只取英文词）。不管哪种方式，释义、音标、例句、发音都只来自有道词典网页端的接口（非官方，`src/main/lookup/youdao.ts`），这份返回当作不可信输入逐项校验和清洗（去标签、限长、发音地址必须是有道自己的域名）；近义词、词形变化、词源这几项是有道返回里给了才会有（`synonyms`/`forms`/`etymology`，都是可选字段），例句数量不够 `MAX_EXAMPLES` 条时还会从同一份返回里的柯林斯词典（`collins`）部分补，补的没有朗读地址，和主来源重复的会去重。`LookupService`（`lookup-service.ts`）一次只查一个词、至少间隔 600ms，只保证有 30~50 个“查到了、还没在浮窗上出现过”的词备着（不会一口气查完整本词书），出错等 10 秒重试同一个词、不翻倍（正常用量不至于被有道一直限制，等太久反而像卡死），连续 5 个词读不懂就停下（多半是接口格式变了）并提示用户。`LocalWordsStore` 和扇贝那一路的 `WordsStore` 是同一种文件格式但完全独立的文件和实例（`local-words.json`），词 id 固定以 `local:` 开头，词书 id 以 `local-` 开头，互不影响；评分（`services.ts` 里判断 `isLocalWordId`）只留在本机，不会进扇贝的写回发件箱。**词 id 只认单词本身，不带书的信息**，所以两本词书里的同一个单词 id 完全一样（`abandon` 在四级和 GRE 里都是 `local:abandon`）——按 id 找词的任何新方法都必须走 `WordsStore` 基类按当前书作用域的 `get()`/`all()`，不能自己去 `Object.values(books)` 跨书找，不然会在两本书共用某个词时，把查词结果写进"先找到的那本"而不是当前这本（出过真实事故：`applyLookup`/`markMissing` 曾经就是这么写的，用户切到共用首词的第二本词书后，查词服务反复查同一个词、算到当前书的头上却永远写不进去，表现为卡着不动、永远查不完）。`FloatController` 在本地词库模式下只从“已经查到”的词里选、词池永远是整本书（`poolKind`/`isReady` 两个可选依赖，不传就是原来扇贝模式的行为）。
+- **复习调度按模式分两套，用同一个字段交接**：扇贝模式一直是简化的 Leitner 盒子（`learning/leitner.ts`）；本地词库模式换成了 **FSRS**（`learning/fsrs.ts`，第一个运行时依赖 [`ts-fsrs`](https://www.npmjs.com/package/ts-fsrs) v6，之前主/渲染进程都是 0 运行时依赖，只有 devDependencies；v6 要求 Node ≥24，这也是本项目把开发环境要求从 22 提到 24 的原因，不过发布的安装包里跑的是 Electron 自带的 Node，不受贡献者本机版本影响）。两套算法共用 `Progress.due` 表示下次复习时间，选词逻辑（`picker.ts`/`pool.ts`）不用关心背后是哪套算法；`Progress.box` 只有扇贝模式还在更新，本地词库模式的词这个字段会停在导入时的初始值，`boxCounts()` 统计盒子分布时已经按 `isLocalWordId` 把本地词库的词排除，不然会混进同一组盒子柱状图。`ProgressStore.recordRating` 按 id 是否本地词库分流（`recordFsrsRating`），调度器（`createFsrsScheduler()`，异步，要装载模型参数）还没准备好时直接抛错，不会悄悄退化成算错的 Leitner。评分从三档（`Rating`：认识/模糊/不认识）多出一档“简单”（`LocalRating = Rating | 'easy'`，对应 FSRS 的 Easy），只有本地词库的词（`word.lookup !== undefined`）才会多出这个按钮；扇贝模式的写回、发件箱等老代码仍然只认三档 `Rating`，没有也不应该见到 `'easy'`，万一真收到就按“认识”处理（防御性兜底，正常路径走不到）。ts-fsrs 导出的类型是按调度策略推出来的复杂泛型，业务代码里很难直接引用，`fsrs.ts` 自己按实测跑出来的真实字段定义了一套精简接口（`FsrsCard`/`FsrsScheduler`），只在 `createFsrsScheduler()` 里转一次类型，其余地方都是干净类型；它的卡片结构里 `scheduleStatus`/`cardId` 两个字段业务用不上，但 `scheduler.review()` 的入参校验要求必须带着，删掉会直接抛 `SRSSchemaError`（实测踩过）。同一次评分，FSRS 算出的 `stability` 在某些难度/稳定度组合下 Good 和 Easy 可能算出一样的值，真正能稳定区分两档的是 `scheduledDays`/`due`（下次复习的时间点），不是 `stability` 本身，写断言或排查问题时认这个。本地词库原有的 Leitner 进度不做迁移，下次评分直接按新卡片重新算（用户量小、刚上线，决定权衡掉了迁移的复杂度）。
 - **词书市场：内置词表只带单词和分类，不带释义**：六本内置词表（四级、六级、考研、雅思、托福、GRE）提取自 ECDICT（见 `THIRD_PARTY_NOTICES.md`），只有 `word` 和 `tag` 两列，不含 ECDICT 自己的释义/音标/例句，避免随安装包分发它的词典内容；导入后这些词和手动粘贴的词走同一条在线查词流水线，没有任何特殊待遇。词表数据（`src/main/local/builtin-wordlists.ts` 里的 `BUILTIN_WORDLISTS`，约 344KB 的 JSON）只在主进程，从不整份发给渲染进程；设置页要显示目录时走专门的只读接口 `local:catalog`，返回 `BuiltinCatalogEntry[]`（`src/shared/state.ts`）——只有 id/名字/简介/分类/词数，没有词本身。书的 id 是固定算出来的 `local-list-<目录 id>`（`builtinBookId()`，`src/shared/words.ts`，放在 shared 是因为渲染进程要判断“这本是不是已经导入过”，但不该为了这一个函数引入主进程那份带着全部单词的数据模块）；同一个目录重复点“导入”是幂等的，还是那一本书，`addWords` 本身的去重会保证不会把已经查过的词清空重查。要加新的内置词表，跑 `scripts/generate-builtin-wordlists.py`（脚本里的注释写了怎么下载 ECDICT 源文件），目前只做了“考试”“留学”两类，“开发”“职场”“基础”类没有找到许可证清楚、内容是单纯词表（不是从商业 App 扒的）的数据源，先空着。
 - **只读渲染进程**：渲染进程只能通过 `src/preload` 暴露的白名单接口和主进程通信，主进程每个处理函数都校验来源窗口和参数。
 - **浮窗大小是 CSS `transform: scale`**：渲染端把卡片按 `--scale` 缩放（布局尺寸不变），主进程按同一个比例换算窗口宽高（`FloatWindow.setScale`，窗口朝屏幕中间长，见 `geometry.ts` 的 `rescaledBounds`），渲染端上报的是缩放后的视觉高度（`getBoundingClientRect`）。`html, body` 必须和窗口一样高（`appearance.css`），否则 body 的 `overflow: hidden` 会按没缩放的布局高度，把放大的部分裁掉。透明度和颜色只改卡片上的 CSS 变量，换算在 `src/shared/appearance.ts`（纯函数，有单元测试）。

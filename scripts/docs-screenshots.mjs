@@ -40,6 +40,16 @@ const WORD = {
   ],
   freq: { count: 6, years: '86-26', kind: '考研' }
 }
+// 本地词库模式：在线查到的词，带近义词/词形变化/词源，FSRS 多出的第四个“简单”按钮也在这张图里
+const LOCAL_WORD = {
+  id: 'local:abandon', word: 'abandon', ipaUs: '/əˈbændən/', ipaUk: '/əˈbændən/', audioUs: '', audioUk: '',
+  senses: [{ pos: 'vt.', cn: '放弃；抛弃', en: '' }],
+  familiarity: 0, unit: '', lookup: 'ok',
+  examples: [{ kind: 'normal', en: 'They had to <vocab>abandon</vocab> the car in the snow.', cn: '他们不得不把车丢在雪地里。' }],
+  synonyms: [{ pos: 'v.', words: ['desert', 'forsake'], cn: '遗弃；放弃' }],
+  forms: [{ pos: 'n.', word: 'abandonment', cn: '放弃；遗弃' }],
+  etymology: '源自古法语 abandoner，字面意为"交由……处置"。'
+}
 const LOOK = { floatScale: 1, floatOpacity: 0.95, floatBg: null, floatFg: null }
 // 外观页和 float-custom.png 用同一组自定义值
 const CUSTOM_LOOK = { floatScale: 1, floatOpacity: 0.9, floatBg: '#1f3a5f', floatFg: '#f2f7ff' }
@@ -101,7 +111,8 @@ const FLOAT_SHOTS = [
   { file: 'float-expanded.png', scheme: 'light', state: { expanded: true } },
   { file: 'float-expanded-dark.png', scheme: 'dark', state: { expanded: true } },
   { file: 'float-recall.png', scheme: 'light', state: { mode: 'recall', recallFirst: 'word' } },
-  { file: 'float-custom.png', scheme: 'light', state: { expanded: true, look: CUSTOM_LOOK } }
+  { file: 'float-custom.png', scheme: 'light', state: { expanded: true, look: CUSTOM_LOOK } },
+  { file: 'float-local.png', scheme: 'light', state: { expanded: true, word: LOCAL_WORD } }
 ]
 // 设置页一次只显示一个标签页，一页一张图（id 和 SettingsApp.vue 里的 TABS 一致）
 const SETTINGS_SHOTS = [
