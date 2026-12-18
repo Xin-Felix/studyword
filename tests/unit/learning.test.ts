@@ -72,6 +72,16 @@ describe('pickNext', () => {
     expect(pickNext({ words, progress: p, now: NOW, random: mid })!.id).toBe('b')
   })
 
+  it('本地词库的词没有熟悉度（familiarity 是 0）：按 Leitner 盒子换算，盒子低的（越生疏）越优先', () => {
+    // high-box 排在数组前面：如果换算不起作用（两边都退成同一个固定值），打平时数组里靠前的会赢，
+    // 这里故意让“错误答案”排前面，这样换算真的不起作用时这个用例会报出来，不是靠数组顺序侥幸通过
+    const local = [w('high-box', 0), w('low-box', 0)]
+    // 都没评过分（rated 不设，走“没出现过/ready”分支，不是“到期”分支），lastShown 也一样（都是默认 0），
+    // 差别只在盒子换算出来的“熟悉度”：盒子低的应该更容易被选中
+    const p = prog({ 'low-box': { box: 0 }, 'high-box': { box: MAX_BOX } })
+    expect(pickNext({ words: local, progress: p, now: NOW, random: mid })!.id).toBe('low-box')
+  })
+
   it('越久没出现越优先', () => {
     const ws = [w('x', 3), w('y', 3)]
     const p = prog({ x: { shown: 1, lastShown: NOW - 3_600_000 }, y: { shown: 1, lastShown: NOW - 60_000 } })

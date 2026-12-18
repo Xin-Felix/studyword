@@ -1,3 +1,4 @@
+import { MAX_BOX } from './leitner'
 import type { Progress } from '../../shared/progress'
 import type { Word } from '../../shared/words'
 
@@ -43,6 +44,16 @@ export function pickNext(input: PickInput): Word | null {
   return soonest ?? cands[0]
 }
 
+/**
+ * 本地词库的词没有扇贝熟悉度（永远是 0），直接按原来的逻辑会退成固定值 3，
+ * “熟悉度低的优先”这条在本地词库模式下就形同虚设了。这里借 Leitner 盒子换算一个
+ * 同样 1~5 的值：盒子越低（越生疏）换算出来越接近 1，越容易被优先选中。
+ */
+function familiarityFromBox(box: number | undefined): number {
+  if (box === undefined) return 3
+  return 1 + (Math.min(Math.max(box, 0), MAX_BOX) / MAX_BOX) * 4
+}
+
 function pickWeighted(
   ready: Word[],
   progress: (id: string) => Progress | undefined,
@@ -52,8 +63,9 @@ function pickWeighted(
   let best = ready[0]
   let bestScore = -1
   for (const w of ready) {
-    const last = progress(w.id)?.lastShown || now - NEVER_SHOWN_AGE
-    const fam = w.familiarity >= 1 && w.familiarity <= 5 ? w.familiarity : 3
+    const p = progress(w.id)
+    const last = p?.lastShown || now - NEVER_SHOWN_AGE
+    const fam = w.familiarity >= 1 && w.familiarity <= 5 ? w.familiarity : familiarityFromBox(p?.box)
     const score = (now - last) * (6 - fam) * (0.8 + 0.4 * random())
     if (score > bestScore) [best, bestScore] = [w, score]
   }
