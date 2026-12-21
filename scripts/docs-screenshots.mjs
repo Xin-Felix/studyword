@@ -122,7 +122,9 @@ const FLOAT_SHOTS = [
   { file: 'float-expanded-dark.png', scheme: 'dark', state: { expanded: true } },
   { file: 'float-recall.png', scheme: 'light', state: { mode: 'recall', recallFirst: 'word' } },
   { file: 'float-custom.png', scheme: 'light', state: { expanded: true, look: CUSTOM_LOOK } },
-  { file: 'float-local.png', scheme: 'light', state: { expanded: true, word: LOCAL_WORD } }
+  { file: 'float-local.png', scheme: 'light', state: { expanded: true, word: LOCAL_WORD } },
+  // 还没选词库来源：不是 word 视图，走 MessageView（没有 .row），等的选择器不一样
+  { file: 'float-choose.png', scheme: 'light', state: { view: 'choose', word: null, message: '还没有选词库来源，点击去设置里选扇贝账号还是本地词库' }, selector: '.card .message' }
 ]
 // 设置页一次只显示一个标签页，一页一张图（id 和 SettingsApp.vue 里的 TABS 一致）
 const SETTINGS_SHOTS = [
@@ -160,7 +162,7 @@ const report = (file) => console.log(`${file}  ${Math.round(statSync(join(outDir
 try {
   for (const s of FLOAT_SHOTS) {
     const { page, check } = await open('float', { ...demo(), floatState: floatState(s.state) }, { scheme: s.scheme, width: 560, height: 720, scale: 2 })
-    await page.waitForSelector('.card .row')
+    await page.waitForSelector(s.selector ?? '.card .row')
     await page.evaluate(() => document.fonts.ready)
     await sleep(250)
     check()
