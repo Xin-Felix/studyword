@@ -98,6 +98,7 @@ onBeforeUnmount(() => {
       @cycle="cycle"
       @pin="pin"
       @login="login"
+      @open-settings="login"
       @open-update="openUpdate"
     />
     <MessageView v-else-if="state" :state="state" />

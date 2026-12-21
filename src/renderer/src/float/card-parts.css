@@ -1,10 +1,17 @@
 .row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .row.collapsed { height: 34px; align-items: center; }
-.row.head { align-items: center; gap: 8px; margin-bottom: 4px; }
+.row.head { align-items: center; gap: 6px; margin-bottom: 4px; flex: none; }
+
+/* 展开态是个竖排的三段：头部和操作按钮固定在外面，中间内容多了只在自己这一块滚动，
+   不会把下面的评分按钮顶出卡片可见范围（卡片本身的最大高度见 float.css 的 .card.expanded） */
+.expanded { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.scroll-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 
 .word { font-size: 19px; font-weight: 650; letter-spacing: 0.1px; white-space: nowrap; }
 .word.big { font-size: 24px; }
-.ipa { color: var(--muted); font-size: 13px; white-space: nowrap; }
+/* 音标是头部这一行里最不关键的信息：单词本身、发音按钮、设置按钮都不能被挤没了，
+   空间不够时音标先收缩、省略号收尾（不隐藏发音按钮或裁掉单词） */
+.ipa { flex: 0 1 auto; min-width: 16px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .meaning { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .hint { color: var(--muted); font-size: 13px; }
 .dots { margin-left: auto; color: var(--muted); font-size: 10px; letter-spacing: 1px; }
@@ -24,7 +31,7 @@
 .extra b { margin-right: 4px; color: var(--fg); font-weight: 600; }
 .freq { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 
-.actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex: none; }
 .spacer { flex: 1; }
 
 button { font: inherit; color: inherit; border: 0; cursor: pointer; }

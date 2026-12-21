@@ -82,7 +82,8 @@ async function confirmRemove(): Promise<void> {
     <h2>学习来源</h2>
     <label class="field">
       <span>单词从哪来<small>扇贝账号：用你扇贝里的词书，需要登录。本地词库：不用登录，你给英文单词，释义、例句和发音联网查，存在本机</small></span>
-      <select :value="settings.source" @change="emit('patch', { source: ($event.target as HTMLSelectElement).value as Settings['source'] })">
+      <select :value="settings.source ?? ''" @change="emit('patch', { source: ($event.target as HTMLSelectElement).value as Settings['source'] })">
+        <option v-if="settings.source === null" value="" disabled>请选择…</option>
         <option value="shanbay">扇贝账号</option>
         <option value="local">本地词库</option>
       </select>

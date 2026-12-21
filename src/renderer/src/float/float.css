@@ -51,6 +51,16 @@ body {
   cursor: default;
 }
 
+/* 内容特别多的词（近义词、词形变化、词源都有，例句又长）展开后会超过这个高度：
+   中间内容自己滚（.scroll-body），头部和评分按钮始终留在外面能点到；
+   这个数值要和主进程 float-window.ts 的 MAX_H 对上，不然两边各算各的，窗口会比这里设的还矮 */
+.card.expanded {
+  display: flex;
+  flex-direction: column;
+  max-height: 620px;
+  overflow: hidden;
+}
+
 .card.paused:not(.expanded)::after {
   content: '';
   position: absolute;

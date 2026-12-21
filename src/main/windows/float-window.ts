@@ -15,7 +15,9 @@ import { loadPage, preloadPath } from './load-page'
 export const FLOAT_WIDTH = 400
 const COLLAPSED_H = 56
 const MIN_H = 44
-const MAX_H = 520
+// 和渲染端 float.css 的 .card.expanded { max-height } 对应：内容特别多的词展开后会在渲染端
+// 自己滚动（看不下的部分滚着看），这里只需要保证窗口真的能长到那么高，不要比它还矮
+const MAX_H = 620
 const MARGIN = 24
 
 const workAreas = (): Rect[] => screen.getAllDisplays().map((d) => d.workArea)
