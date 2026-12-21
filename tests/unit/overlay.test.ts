@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeLocalOverlay, computeNotice, computeOverlay } from '../../src/main/overlay'
+import { chooseSourceOverlay, computeLocalOverlay, computeNotice, computeOverlay, detectExistingSource } from '../../src/main/overlay'
 import type { LookupStatus, SyncStatus } from '../../src/shared/state'
 
 const sync = (p: Partial<SyncStatus> = {}): SyncStatus => ({
@@ -78,5 +78,28 @@ describe('computeLocalOverlay：本地词库模式下的提示', () => {
     const o = computeLocalOverlay({ hasBook: true, lookup: lk({ missing: 4 }), online: true })!
     expect(o.view).toBe('empty')
     expect(o.message).toContain('都没有找到')
+  })
+})
+
+describe('detectExistingSource：source 还是 null 时，看得出来已经在用哪种模式', () => {
+  it('有扇贝登录凭据（哪怕过期了）：按扇贝账号，不管本地词库那边的迹象', () => {
+    expect(detectExistingSource(true, false)).toBe('shanbay')
+    expect(detectExistingSource(true, true)).toBe('shanbay')
+  })
+  it('没有登录凭据，但本地词库已经导了书：按本地词库', () => {
+    expect(detectExistingSource(false, true)).toBe('local')
+  })
+  it('两边都没有迹象：真的是全新用户，返回 null 交给浮窗提示', () => {
+    expect(detectExistingSource(false, false)).toBeNull()
+  })
+})
+
+describe('chooseSourceOverlay：全新用户的提示', () => {
+  it('view 是 choose，文案提到设置和两种来源', () => {
+    const o = chooseSourceOverlay()
+    expect(o.view).toBe('choose')
+    expect(o.message).toContain('设置')
+    expect(o.message).toContain('扇贝')
+    expect(o.message).toContain('本地词库')
   })
 })

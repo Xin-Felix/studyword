@@ -1,9 +1,27 @@
+import type { WordSource } from '../shared/settings'
 import type { AuthStatus, LookupStatus, SyncStatus } from '../shared/state'
 import type { Overlay } from './learning/controller'
 
 /** 登录过期但还能用本地词库时，在卡片上给一条不挡路的提示 */
 export function computeNotice(auth: AuthStatus, wordCount: number): string | null {
   return auth.state === 'expired' && wordCount > 0 ? '扇贝登录已过期，词库暂停更新' : null
+}
+
+/**
+ * 设置里 source 还是 null（全新安装的默认值）时，看看看得出来是不是已经在用某种模式了：
+ * 有扇贝登录凭据（哪怕过期了，也证明以前登录过）就按扇贝账号；没有登录凭据但本地词库已经导了书，
+ * 按本地词库。两边都没有迹象，返回 null——真的是全新用户，交给浮窗提示用户自己去设置里选。
+ * 调用方只在 source 为 null 时调用这个函数，并负责把非 null 的结果写回设置。
+ */
+export function detectExistingSource(hasShanbayAuth: boolean, hasLocalBook: boolean): WordSource | null {
+  if (hasShanbayAuth) return 'shanbay'
+  if (hasLocalBook) return 'local'
+  return null
+}
+
+/** source 为 null 时浮窗统一显示这条提示，不区分走到这一步之前是哪种检测路径 */
+export function chooseSourceOverlay(): Overlay {
+  return { view: 'choose', message: '还没有选词库来源，点击去设置里选扇贝账号还是本地词库' }
 }
 
 /** 浮窗在“没法显示单词”时要显示什么：没登录、登录过期、词库还在首次同步 */

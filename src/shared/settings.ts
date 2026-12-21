@@ -39,8 +39,8 @@ export interface Settings {
   floatFg: string | null
   /** 启动后（以及之后每天）自动去 GitHub 看有没有新版本；只读版本号，不发送任何个人数据 */
   autoCheckUpdate: boolean
-  /** 词从哪来。shanbay：扇贝账号（和以前一样）；local：本地词库 */
-  source: WordSource
+  /** 词从哪来。shanbay：扇贝账号；local：本地词库；null 表示还没选（只有全新安装会是这个状态） */
+  source: WordSource | null
   /** 本地词库模式下正在用的词书；null 表示还没选 */
   localBookId: string | null
   /**
@@ -75,7 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   floatBg: null,
   floatFg: null,
   autoCheckUpdate: true,
-  source: 'shanbay',
+  source: null,
   localBookId: null,
   onlineLookup: true
 }

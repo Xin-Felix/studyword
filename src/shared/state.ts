@@ -6,7 +6,8 @@ import type { Accent, Mode, RecallFirst, Settings } from './settings'
 export type FloatLook = Pick<Settings, 'floatScale' | 'floatOpacity' | 'floatBg' | 'floatFg'>
 
 export type PauseReason = 'user' | 'idle' | 'hover' | 'media'
-export type FloatView = 'word' | 'login' | 'syncing' | 'empty'
+/** choose：还没选词库来源（全新安装才会有，老用户不受影响，见 app.ts 的自动识别逻辑） */
+export type FloatView = 'word' | 'login' | 'syncing' | 'empty' | 'choose'
 
 /** 主进程推给浮窗的完整显示状态 */
 export interface FloatState {

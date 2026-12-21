@@ -10,7 +10,7 @@ import { buildPool } from './learning/pool'
 import { registerIpc } from './ipc'
 import { LocalLibrary } from './local/library'
 import { LocalOps } from './local/local-ops'
-import { computeLocalOverlay, computeNotice, computeOverlay } from './overlay'
+import { chooseSourceOverlay, computeLocalOverlay, computeNotice, computeOverlay, detectExistingSource } from './overlay'
 import { createServices } from './services'
 import { createUpdateService, openExternal } from './update/wire'
 import { installAppMenu } from './shell/menu'
@@ -123,6 +123,12 @@ export async function boot(): Promise<AppHandle> {
   }
 
   const updateOverlay = (): void => {
+    if (settings.get().source === null) {
+      // 还没选扇贝账号还是本地词库（见下面“启动”那段的自动识别，这里走到说明两边都没有迹象，是真的全新用户）
+      controller.setNotice(null)
+      controller.setOverlay(chooseSourceOverlay())
+      return
+    }
     if (isLocal()) {
       // 本地词库：不看登录和同步，只看有没有查到的词
       controller.setNotice(null)
@@ -322,6 +328,13 @@ export async function boot(): Promise<AppHandle> {
   }, THIRTY_MIN)
 
   // —— 启动 ——
+  // 还没选过词库来源：如果看得出来已经在用某种模式了（扇贝有登录凭据，或者本地词库已经导了书），
+  // 就悄悄按那个补上，不用让已经在用的人（比如从旧版本升级、从来没碰过这个设置项的人）选一遍；
+  // 两边都没有迹象，才是真的全新安装，才需要浮窗提示去设置里选
+  if (settings.get().source === null) {
+    const detected = detectExistingSource(auth.getStatus().state !== 'none', localWords.book !== null)
+    if (detected) settings.update({ source: detected })
+  }
   applyLoginItem(settings.get().openAtLogin)
   // 本地词库用哪本书，以设置里记的为准
   localWords.setCurrent(settings.get().localBookId)

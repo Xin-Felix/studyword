@@ -49,7 +49,8 @@ export function normalizeSettings(input: Partial<Record<keyof Settings, unknown>
     floatBg: hexColor(input.floatBg),
     floatFg: hexColor(input.floatFg),
     autoCheckUpdate: bool(input.autoCheckUpdate, d.autoCheckUpdate),
-    source: pick(input.source, ['shanbay', 'local'], d.source),
+    // 没选过（null）是合法状态，不是“输入不对就退回默认值”的那种情况；默认值本身现在也是 null
+    source: input.source === 'shanbay' || input.source === 'local' ? input.source : null,
     localBookId: bookId(input.localBookId),
     onlineLookup: bool(input.onlineLookup, d.onlineLookup)
   }
